@@ -1,0 +1,3 @@
+Polices personnalisées importées depuis le Dashboard (WOFF2, WOFF, TTF, OTF – 8 Mo maximum).
+Elles sont intégrées à index.html lors de « Appliquer ».
+Polices/Interface contient la police du Dashboard (Inter, licence SIL OFL).

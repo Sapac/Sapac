@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Tableau de bord</title>
+<link href="CSS/dashboard.css" rel="stylesheet"/>
+<!-- Données du widget (aussi utilisées par index.html) -->
+<script src="JavaScript/data/pictograms.js"></script>
+<script src="JavaScript/data/graphics.js"></script>
+<script src="JavaScript/data/default-sounds.js"></script>
+<script src="JavaScript/config/defaults.js"></script>
+<!-- Dossier Config : brouillon enregistré + trace de la connexion au dossier -->
+<script src="Config/user-config.js"></script>
+<script src="Config/connexion.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="brandmark">LS</div>
+<div class="brandcopy">
+<h1 data-i18n="dashboardTitle">Tableau de bord</h1>
+<p data-i18n="dashboardSubtitle">LeSapac Social Rotator · configuration complète du widget</p>
+</div>
+<div aria-label="Langue" class="language-switch">
+<button class="active" data-lang="fr" type="button">FR</button>
+<button data-lang="en" type="button">EN</button>
+<button data-lang="de" type="button">DE</button>
+</div>
+<div class="topbar-actions">
+<span class="status-pill connection-pill" id="projectStatus">Vérification…</span>
+<span class="status-pill" data-i18n="ready" id="saveStatus">Prêt</span>
+<button class="btn ghost" data-i18n="help" id="helpBtn" type="button">Aide</button>
+<button class="btn ghost" data-i18n="connectFolder" id="connectFolderBtn" type="button">Connecter le dossier</button>
+<button class="btn ghost reset-connection-btn" data-i18n="resetConnection" id="resetConnectionBtn" hidden type="button">Réinitialiser la connexion</button>
+<button class="btn ghost asset-rules-btn" data-i18n="fileRules" id="assetRulesBtn" type="button">Formats fichiers</button>
+
+</div>
+</header>
+<nav aria-label="Navigation du tableau de bord" class="section-nav" id="sectionNav">
+<div class="section-nav-inner">
+<span class="section-nav-label" data-i18n="navLabel">Navigation</span>
+<button data-i18n="navAppearance" data-jump="globalPanel" type="button">Apparence</button>
+<button data-i18n="navCursor" data-jump="cursorPanel" type="button">Curseur</button>
+<button data-i18n="navNetworks" data-jump="networksPanel" type="button">Réseaux</button>
+<button data-i18n="navCreator" data-jump="creatorPanel" type="button">Créateur</button>
+<button data-i18n="navMedia" data-jump="mediaPanel" type="button">Média</button>
+<button data-i18n="navAudio" data-jump="audioPanel" type="button">Audio</button>
+<button data-i18n="navBackup" data-jump="backupPanel" type="button">Configuration</button>
+<button data-i18n="navTimers" data-jump="timelinePanel" type="button">Timers</button></div>
+</nav>
+<main class="dashboard-shell">
+<section class="steps" aria-label="Étapes">
+<div class="step"><b>1</b><div><strong data-i18n="step1Title">Connecter</strong><span data-i18n="step1Text">Choisis une seule fois le dossier « LeSapac Social Rotator ».</span></div></div>
+<div class="step"><b>2</b><div><strong data-i18n="step2Title">Personnaliser</strong><span data-i18n="step2Text">Réseaux, code créateur, bannière, sons, curseur.</span></div></div>
+<div class="step"><b>3</b><div><strong data-i18n="step3Title">Appliquer</strong><span data-i18n="step3Text">Le bouton en bas de page génère index.html.</span></div></div>
+<div class="step"><b>4</b><div><strong data-i18n="step4Title">Ajouter dans OBS</strong><span data-i18n="step4Text">Source Navigateur → Fichier local → index.html.</span></div></div>
+</section>
+<section class="workspace-grid">
+<div class="settings-column">
+<section class="panel" id="globalPanel">
+<div class="panel-heading">
+<div><span class="eyebrow" data-i18n="global">GLOBAL</span><h2 data-i18n="widgetAppearance">Widget &amp; apparence</h2></div>
+</div><div class="form-grid cols-2">
+<div class="field span-2 uniform-options">
+<div class="uniform-title" data-i18n="overlayUniformization">Personnalisation overlay</div>
+<div class="uniform-grid">
+<div class="uniform-choice">
+<label class="switch-line"><input id="uniformWidth" type="checkbox"/><span class="switch"></span><span data-i18n="uniformWidth">Uniformiser la largeur</span></label>
+<small data-i18n="uniformWidthHelp">Toutes les cartes, le Code créateur et le Média personnalisé utilisent la même largeur pour s’intégrer plus facilement dans un overlay.</small>
+</div>
+<div class="uniform-choice">
+<label class="switch-line"><input id="uniformHeight" type="checkbox"/><span class="switch"></span><span data-i18n="uniformHeight">Uniformiser la hauteur</span></label>
+<small class="uniform-warning" data-i18n="uniformHeightWarning">Attention : cette option peut couper une partie de « Créateur » et « Média personnalisé ».</small>
+</div>
+</div>
+</div>
+<div class="field span-2 size-toggle-box">
+<label class="switch-line"><input id="customSizeEnabled" type="checkbox"/><span class="switch"></span><span data-i18n="modifySizes">Modifier les tailles</span></label>
+<small data-i18n="modifySizesHelp">Laisse cette option désactivée pour conserver la taille recommandée de 1920 × 1080 px.</small>
+</div>
+<div class="size-edit-box span-2" id="customSizeFields">
+<div class="field"><label data-i18n="widgetWidth">Largeur</label><div class="unit-input"><input id="widgetWidth" min="320" step="1" type="number"/><span>px</span></div></div>
+<div class="field"><label data-i18n="widgetHeight">Hauteur</label><div class="unit-input"><input id="widgetHeight" min="240" step="1" type="number"/><span>px</span></div></div>
+</div>
+<div class="field"><label data-i18n="fixedScale" for="fixedScaleRange">Échelle fixe</label><div class="scale-control"><input id="fixedScaleRange" max="200" min="25" step="5" type="range" aria-label="Échelle du widget"/><div class="unit-input"><input id="fixedScale" max="200" min="25" step="5" type="number"/><span>%</span></div></div><small data-i18n="fixedScaleHelp">100 % = taille normale. Cette échelle reste fixe.</small></div>
+<div class="field"><label data-i18n="globalButtonGap">Espacement texte / bouton Suivre</label><div class="unit-input"><input id="globalButtonGap" max="600" min="0" step="1" type="number"/><span>px</span></div><small data-i18n="globalButtonGapHelp">Applique la valeur à tous les réseaux. Tu peux ensuite affiner un réseau dans « Modifier ».</small></div>
+<div class="field"><label data-i18n="fontPreset">Police prédéfinie</label><select id="fontPreset"></select></div>
+<div class="field"><label data-i18n="fontName">Nom de la police</label><input id="fontFamilyName" placeholder="Fredoka" type="text"/></div>
+<div class="field"><label data-i18n="fontWeight">Graisse de police</label><select id="fontWeight"></select></div>
+<div class="field"><label data-i18n="fontUrl">URL Google Fonts</label><input id="fontUrl" placeholder="https://fonts.googleapis.com/css2?family=..." type="text"/><small data-i18n="fontUrlHelp">Optionnel si tu utilises une police prédéfinie.</small></div>
+<div class="field span-2 own-font-box">
+<label class="switch-line"><input id="ownFontEnabled" type="checkbox"/><span class="switch"></span><span data-i18n="ownFont">J'ai ma propre police</span></label>
+<div class="own-font-upload" id="ownFontUploadWrap">
+<input accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" id="customFontInput" type="file"/>
+<span class="file-name" id="customFontFileName"></span>
+<small data-i18n="ownFontHelp">Formats conseillés : WOFF2, WOFF, TTF ou OTF. Le fichier personnalisé est copié dans Font/.</small>
+</div>
+</div>
+<div class="field"><label data-i18n="globalFontColor">Couleur globale des textes</label><div class="color-control"><input id="globalFontColor" type="color"/><input id="globalFontHex" maxlength="7" type="text"/></div><button class="mini-btn wide" data-i18n="applyEverywhere" id="applyGlobalFontColorBtn" type="button">Appliquer à tous les textes</button></div>
+<div class="field"><label data-i18n="widgetBg">Couleur de fond du widget</label><div class="color-control"><input id="widgetBgColor" type="color"/><input id="widgetBgHex" maxlength="7" type="text"/></div></div>
+<div class="field"><label data-i18n="widgetOpacity">Transparence du fond</label><div class="range-row"><input id="widgetBgOpacity" max="100" min="0" step="1" type="range"/><output id="widgetBgOpacityOut"></output></div><small data-i18n="opacityHelp">0 % = totalement transparent</small></div>
+<div class="field span-2 frame-options">
+  <div class="section-label"><strong data-i18n="widgetFrame">Cadre Widget</strong><span data-i18n="widgetFrameHelp">Un cadre optionnel qui entoure automatiquement le contenu actif et reste centré sur les cartes comme sur la bannière.</span></div>
+  <label class="switch-line"><input id="frameEnabled" type="checkbox"/><span class="switch"></span><span data-i18n="enableWidgetFrame">Activer le Cadre Widget</span></label>
+  <div class="form-grid cols-3 frame-fields" id="frameFields">
+    <div class="field span-2"><label class="switch-line frame-follow-toggle"><input id="frameFollowContent" type="checkbox"/><span class="switch"></span><span data-i18n="frameFollowContent">Adapter et centrer automatiquement le cadre sur le contenu actif</span></label><small data-i18n="frameFollowContentHelp">Recommandé : le cadre suit chaque réseau, le Code créateur et la bannière sans réglage manuel de position.</small></div>
+    <div class="field"><label data-i18n="framePaddingX">Marge horizontale</label><div class="unit-input"><input id="framePaddingX" min="0" max="400" step="1" type="number"/><span>px</span></div></div>
+    <div class="field"><label data-i18n="framePaddingY">Marge verticale</label><div class="unit-input"><input id="framePaddingY" min="0" max="400" step="1" type="number"/><span>px</span></div></div>
+    <div class="field"><label data-i18n="frameFollowSpeed">Fluidité du suivi</label><div class="unit-input"><input id="frameFollowMs" min="0" max="1200" step="10" type="number"/><span>ms</span></div><small data-i18n="frameFollowSpeedHelp">0 ms = instantané. 180 à 260 ms donne un déplacement doux.</small></div>
+    <div class="field frame-manual-field"><label data-i18n="frameWidth">Largeur manuelle</label><div class="unit-input"><input id="frameWidth" min="100" max="3840" step="1" type="number"/><span>px</span></div></div>
+    <div class="field frame-manual-field"><label data-i18n="frameHeight">Hauteur manuelle</label><div class="unit-input"><input id="frameHeight" min="100" max="2160" step="1" type="number"/><span>px</span></div></div>
+    <div class="field"><label data-i18n="frameRadius">Arrondi</label><div class="unit-input"><input id="frameRadius" min="0" max="300" step="1" type="number"/><span>px</span></div></div>
+    <div class="field"><label data-i18n="frameBg">Couleur du fond</label><div class="color-control"><input id="frameBgColor" type="color"/><input id="frameBgHex" maxlength="7" type="text"/></div></div>
+    <div class="field"><label data-i18n="frameOpacity">Opacité du fond</label><div class="range-row"><input id="frameBgOpacity" max="100" min="0" step="1" type="range"/><output id="frameBgOpacityOut"></output></div></div>
+    <div class="field"><label data-i18n="frameBorderWidth">Épaisseur du contour</label><div class="unit-input"><input id="frameBorderWidth" min="0" max="40" step="1" type="number"/><span>px</span></div></div>
+    <div class="field"><label data-i18n="frameBorderColor">Couleur du contour</label><div class="color-control"><input id="frameBorderColor" type="color"/><input id="frameBorderHex" maxlength="7" type="text"/></div></div>
+  </div>
+</div>
+<div class="field span-2 placement-field"><div class="canvas-placement"><div data-i18n="scalePlacementHelp" style="margin-bottom:10px;color:var(--muted);font-size:10px">L’échelle respecte désormais l’ancrage choisi : à 50 %, un widget placé en haut à gauche reste réellement collé au coin.</div>
+<div class="canvas-placement-head"><div><strong data-i18n="canvasPlacementTitle">Position du widget dans le canevas</strong><small data-i18n="canvasPlacementHelp">Choisis une zone dans la grille 1920 × 1080.</small></div><span class="asset-folder-tag">1920×1080</span></div>
+<div class="placement-canvas" id="placementCanvas"><div class="placement-grid" id="placementGrid">
+<button class="placement-btn" data-i18n="posTopLeft" data-placement="top-left" type="button">Haut gauche</button>
+<button class="placement-btn" data-i18n="posTopCenter" data-placement="top-center" type="button">Haut milieu</button>
+<button class="placement-btn" data-i18n="posTopRight" data-placement="top-right" type="button">Haut droite</button>
+<button class="placement-btn" data-i18n="posMiddleLeft" data-placement="middle-left" type="button">Milieu gauche</button>
+<button class="placement-btn" data-i18n="posCenter" data-placement="center" type="button">Milieu milieu</button>
+<button class="placement-btn" data-i18n="posMiddleRight" data-placement="middle-right" type="button">Milieu droite</button>
+<button class="placement-btn" data-i18n="posBottomLeft" data-placement="bottom-left" type="button">Bas gauche</button>
+<button class="placement-btn" data-i18n="posBottomCenter" data-placement="bottom-center" type="button">Bas milieu</button>
+<button class="placement-btn" data-i18n="posBottomRight" data-placement="bottom-right" type="button">Bas droite</button>
+</div></div>
+<div class="placement-warning" data-i18n="placementRequires1080" id="placementWarning">Le placement par grille est disponible uniquement avec un canevas 1920 × 1080.</div>
+</div></div>
+</div>
+</section>
+<section class="panel" id="cursorPanel">
+<div class="panel-heading">
+<div><span class="eyebrow" data-i18n="cursor">CURSEUR</span><h2 data-i18n="pointerClick">Pointeur &amp; clic</h2></div>
+<button class="btn ghost" data-i18n="browseCursors" id="browseCursorBtn" type="button">Parcourir les curseurs</button>
+</div>
+<div class="cursor-current" id="cursorCurrent"></div>
+<div class="form-grid cols-3">
+<div class="field"><label class="switch-line"><input id="cursorEnabled" type="checkbox"/><span class="switch"></span><span data-i18n="showCursor">Afficher le curseur</span></label></div>
+<div class="field"><label data-i18n="size">Taille</label><div class="unit-input"><input id="cursorSize" max="140" min="16" step="1" type="number"/><span>px</span></div></div>
+<div class="field"><label data-i18n="travelSpeed">Vitesse de déplacement</label><div class="unit-input"><input id="cursorTravel" max="2" min="0.1" step="0.05" type="number"/><span>sec</span></div></div>
+<div class="field"><label data-i18n="rippleColor">Couleur du clic</label><div class="color-control"><input id="rippleColor" type="color"/><input id="rippleHex" maxlength="7" type="text"/></div></div>
+<div class="field span-2"><label data-i18n="customCursor">Curseur personnalisé</label><input accept="image/png,image/webp,image/svg+xml" id="customCursorInput" type="file"/><small data-i18n="customCursorHelp">Un fichier sélectionné remplace le curseur prédéfini.</small></div>
+</div>
+</section>
+<section class="panel networks-panel" id="networksPanel">
+<div class="panel-heading">
+<div><span class="eyebrow" data-i18n="networks">RÉSEAUX</span><h2 data-i18n="independentSettings">Paramètres indépendants</h2><p data-i18n="networkHelp">Utilise « Modifier » pour ouvrir uniquement le réseau que tu souhaites configurer.</p></div>
+</div>
+<div class="network-bulk-tools">
+<button class="btn ghost" data-i18n="showAllNetworks" id="showAllNetworksBtn" type="button">Tout afficher</button>
+<button class="btn ghost" data-i18n="hideAllNetworks" id="hideAllNetworksBtn" type="button">Tout masquer</button>
+<label class="switch-line"><input id="hideDisabledNetworks" type="checkbox"/><span class="switch"></span><span data-i18n="hideUnusedNetworks">Masquer les réseaux désactivés dans l’interface</span></label>
+<p class="network-bulk-help" data-i18n="hideUnusedNetworksHelp">Ils restent enregistrés mais disparaissent du tableau de bord tant qu’ils sont désactivés. « Tout afficher » les réactive immédiatement.</p>
+</div>
+<div class="network-hidden-notice" hidden="" id="hiddenNetworksNotice"></div>
+<div class="network-editors" id="networkEditors"></div>
+<button class="add-network" id="addNetworkBtn" type="button"><span>＋</span><strong data-i18n="addCustomNetwork">Ajouter un réseau personnalisé</strong><small data-i18n="addCustomNetworkHelp">Crée une nouvelle carte vide à configurer librement.</small></button>
+</section>
+<section class="panel" id="creatorPanel">
+<div class="panel-heading">
+<div><span class="eyebrow" data-i18n="creatorCode">CODE CRÉATEUR</span><h2>SAPAC</h2></div>
+<div class="panel-actions"><label class="switch-line compact preview-lock-line"><input id="creatorPreviewLock" type="checkbox"/><span class="switch"></span><span data-i18n="lockPreview">Bloquer l’aperçu</span></label><label class="switch-line compact"><input id="creatorEnabled" type="checkbox"/><span class="switch"></span><span data-i18n="show">Afficher</span></label><button class="btn ghost" data-i18n="reset" id="resetCreatorBtn" type="button">Réinitialiser</button></div>
+</div>
+<div id="creatorEditor"></div>
+</section>
+<section class="panel" id="mediaPanel">
+<div class="panel-heading">
+<div><span class="eyebrow" data-i18n="mediaBanner">MÉDIA / BANNIÈRE</span><h2 data-i18n="mediaTitle">Bannière personnalisée</h2><p data-i18n="mediaSubtitle">Affiche une image ou une vidéo indépendante dans le widget.</p></div>
+<div class="panel-actions"><label class="switch-line compact preview-lock-line"><input id="mediaPreviewLock" type="checkbox"/><span class="switch"></span><span data-i18n="lockPreview">Bloquer l’aperçu</span></label><label class="switch-line compact"><input id="mediaEnabled" type="checkbox"/><span class="switch"></span><span data-i18n="show">Afficher</span></label><button class="btn ghost" data-i18n="reset" id="resetMediaBtn" type="button">Réinitialiser</button></div>
+</div>
+<div id="mediaEditor"></div>
+</section>
+</div>
+<aside class="preview-column">
+<section class="preview-panel" id="previewPanel">
+<div class="panel-heading preview-heading">
+<div><span class="eyebrow" data-i18n="preview">APERÇU</span><h2 data-i18n="previewTitle">Prévisualisation</h2></div>
+<div class="preview-controls">
+<button class="icon-btn small" id="zoomOutBtn" title="Zoom -" type="button">−</button>
+<span class="zoom-value" id="zoomValue">100%</span>
+<button class="icon-btn small" id="zoomInBtn" title="Zoom +" type="button">+</button>
+<button class="icon-btn" id="replayPreviewBtn" title="Relancer" type="button">↻</button>
+</div>
+</div>
+<div class="preview-frame-wrap checkerboard" id="previewWrap">
+<iframe id="previewFrame" title="Aperçu du widget"></iframe>
+
+</div>
+<p class="preview-note" data-i18n="previewHelp">L’aperçu est mis à jour automatiquement. Les boutons + et − permettent de zoomer sans modifier la taille réelle du widget.</p>
+</section>
+</aside>
+</section>
+<section class="panel audio-panel" id="audioPanel">
+<div class="panel-heading">
+<div><span class="eyebrow" data-i18n="soundEffects">EFFETS SONORES</span><h2 data-i18n="soundSettings">Son du widget</h2><p data-i18n="soundHelp">Réglages globaux des sons déclenchés pendant les animations.</p></div>
+</div>
+<div class="audio-controls audio-settings-grid">
+<div class="audio-master-row">
+  <div class="field"><label data-i18n="masterVolume">Volume général</label><div class="volume-row"><input id="audioVolume" max="100" min="0" step="1" type="range"/><output class="volume-value" id="audioVolumeOut">70%</output></div></div>
+  <div class="field audio-mute-field"><label class="switch-line"><input id="audioMuted" type="checkbox"/><span class="switch"></span><span data-i18n="muteAllSounds">Couper tous les sons</span></label></div>
+</div>
+<div class="audio-sound-table">
+  <div class="audio-table-head" aria-hidden="true"><span data-i18n="audioColumnEffect">Effet</span><span data-i18n="audioColumnSource">Source sonore</span><span data-i18n="audioColumnFile">Fichier personnalisé</span><span data-i18n="audioColumnTest">Actions</span></div>
+  <div class="audio-sound-row">
+    <div class="audio-sound-copy"><span class="audio-number">01</span><div><strong data-i18n="clickSoundTitle">Son de clic</strong><small data-i18n="clickSoundDescription">Clic synchronisé avec Suivre et avec le Code créateur.</small></div></div>
+    <div class="audio-source-cell"><select aria-label="Son de clic" id="followSound"><option data-i18n-option="soundNone" value="none">Aucun</option><option data-i18n-option="soundClick" value="click">Clic intégré</option><option data-i18n-option="soundCustom" value="custom">MP3 personnalisé</option></select></div>
+    <div class="audio-file-cell"><label class="btn ghost compact audio-file-button"><span data-i18n="chooseMp3">Choisir un MP3</span><input accept=".mp3,audio/mpeg" hidden id="followCustomSoundInput" type="file"/></label><span class="file-name" id="followCustomSoundName"></span></div>
+    <div class="audio-row-actions"><button class="btn ghost audio-row-test" data-audio-test="follow" data-i18n="testThisSound" type="button">▶ Tester</button><button class="btn ghost audio-row-reset" data-audio-reset="follow" data-i18n="restoreDefaultSound" type="button">↺ Par défaut</button></div>
+  </div>
+  <div class="audio-sound-row">
+    <div class="audio-sound-copy"><span class="audio-number">02</span><div><strong data-i18n="bellSoundTitle">Son de cloche</strong><small data-i18n="bellSoundDescription">Cloche synchronisée avec son activation.</small></div></div>
+    <div class="audio-source-cell"><select aria-label="Son de cloche" id="bellSound"><option data-i18n-option="soundNone" value="none">Aucun</option><option data-i18n-option="soundDing" value="ding">Ding intégré</option><option data-i18n-option="soundCustom" value="custom">MP3 personnalisé</option></select></div>
+    <div class="audio-file-cell"><label class="btn ghost compact audio-file-button"><span data-i18n="chooseMp3">Choisir un MP3</span><input accept=".mp3,audio/mpeg" hidden id="bellCustomSoundInput" type="file"/></label><span class="file-name" id="bellCustomSoundName"></span></div>
+    <div class="audio-row-actions"><button class="btn ghost audio-row-test" data-audio-test="bell" data-i18n="testThisSound" type="button">▶ Tester</button><button class="btn ghost audio-row-reset" data-audio-reset="bell" data-i18n="restoreDefaultSound" type="button">↺ Par défaut</button></div>
+  </div>
+  <div class="audio-sound-row">
+    <div class="audio-sound-copy"><span class="audio-number">03</span><div><strong data-i18n="keyboardSoundTitle">Son de clavier</strong><small data-i18n="keyboardSoundDescription">Frappe synchronisée avec chaque caractère.</small></div></div>
+    <div class="audio-source-cell"><select aria-label="Son de clavier" id="keyboardSound"><option data-i18n-option="soundNone" value="none">Aucun</option><option data-i18n-option="soundKeyboard" value="keyboard">Clavier intégré</option><option data-i18n-option="soundCustom" value="custom">MP3 personnalisé</option></select></div>
+    <div class="audio-file-cell"><label class="btn ghost compact audio-file-button"><span data-i18n="chooseMp3">Choisir un MP3</span><input accept=".mp3,audio/mpeg" hidden id="keyboardCustomSoundInput" type="file"/></label><span class="file-name" id="keyboardCustomSoundName"></span><small class="typing-info" id="keyboardTypingInfo" hidden></small></div>
+    <div class="audio-row-actions"><button class="btn ghost audio-row-test" data-audio-test="keyboard" data-i18n="testThisSound" type="button">▶ Tester</button><button class="btn ghost audio-row-reset" data-audio-reset="keyboard" data-i18n="restoreDefaultSound" type="button">↺ Par défaut</button></div>
+  </div>
+</div>
+<div class="audio-test-footer"><button class="btn ghost" data-i18n="stopSound" id="audioPauseBtn" type="button">■ Arrêter le test</button><small data-i18n="soundDefaultDurations">Effets courts optimisés pour rester synchronisés avec les animations.</small></div>
+</div>
+<p class="audio-note" data-i18n="soundObsNote">Pour entendre le widget dans OBS, active « Contrôler l’audio via OBS » dans les propriétés de la Source Navigateur. Le clic, la cloche et le clavier disposent chacun de leur propre son. Les fichiers MP3 personnalisés sont intégrés dans le index.html final lors de l’export.</p>
+</section>
+<section class="panel backup-panel" id="backupPanel">
+<div class="panel-heading"><div><span class="eyebrow" data-i18n="backupEyebrow">CONFIGURATION</span><h2 data-i18n="backupTitle">Exporter / importer</h2><p data-i18n="backupHelp">Exporte ta configuration dans Backup/ ou réimporte simplement un fichier JSON.</p></div></div>
+<div class="config-transfer-actions">
+<button class="btn primary" data-i18n="exportBackup" id="exportBackupBtn" type="button">Exporter la configuration</button>
+<label class="btn ghost file-label"><span data-i18n="importConfig">Importer la configuration</span><input accept=".json,application/json" hidden="" id="importConfigInput" type="file"/></label>
+</div>
+<div class="backup-note" data-i18n="backupSimpleNote">L’export crée un fichier JSON daté dans <strong>Backup/</strong>. L’import charge un JSON dans le Dashboard ; clique ensuite sur « Appliquer et générer index.html » pour l’utiliser dans le widget.</div>
+</section><section class="panel timers-panel" id="timelinePanel">
+<div class="panel-heading">
+<div><span class="eyebrow" data-i18n="timersEyebrow">TIMERS</span><h2 data-i18n="timelineTitle">Timers du rotator</h2><p data-i18n="timelineHelp">Règle combien de temps chaque élément reste à l’écran, et à quel rythme le cycle recommence.</p></div>
+</div>
+<div class="timers-how" aria-label="Comment fonctionnent les timers">
+<div class="how-card"><b>1</b><div><strong data-i18n="timersHow1Title">Durée d’un élément</strong><p data-i18n="timersHow1Text">C’est le temps total pendant lequel un réseau, le Code créateur ou la bannière reste à l’écran : entrée, déplacement du curseur, clic, sons et sortie compris. Réglable de 3,50 s à 30,00 s.</p></div></div>
+<div class="how-card"><b>2</b><div><strong data-i18n="timersHow2Title">Le cycle</strong><p data-i18n="timersHow2Text">Tous les éléments actifs sont joués les uns après les autres, dans l’ordre du Dashboard. La durée du cycle est la somme de leurs durées.</p></div></div>
+<div class="how-card"><b>3</b><div><strong data-i18n="timersHow3Title">La relance</strong><p data-i18n="timersHow3Text">Elle fixe le délai entre le début d’un cycle et le début du suivant (600 s = 10 minutes). Entre la fin du cycle et la relance, le widget est invisible : c’est la pause.</p></div></div>
+</div>
+<div class="timeline-viz"><div class="timeline-bar" id="timelineBar" aria-label="Frise du cycle"></div><p class="timers-example" id="timersExample"></p></div>
+<div class="timers-layout">
+<div class="timing-grid" id="timingGrid"></div>
+<div class="quick-loop">
+<label data-i18n="autoRestart" for="loopSeconds">Relancer le cycle complet après</label>
+<div class="inline-number"><input id="loopSeconds" min="5" step="1" type="number"/><span>sec</span></div>
+<small data-i18n="loopExample">Exemple : 600 secondes = 10 minutes</small>
+<small class="loop-human" id="loopHuman"></small>
+<label class="switch-line loop-toggle"><input id="loopEnabled" type="checkbox"/><span class="switch"></span><span data-i18n="enableLoop">Activer la boucle</span></label>
+<small data-i18n="loopToggleHelp">Désactivée : le cycle est joué une seule fois, puis le widget disparaît.</small>
+</div>
+</div>
+<ul class="timers-tips">
+<li data-i18n="timersTip1">Si le délai de relance est plus court que le cycle, le cycle n’est jamais coupé : le suivant démarre 0,5 s après la fin du précédent.</li>
+<li data-i18n="timersTip2">Un élément peut être rallongé automatiquement quand son animation a besoin de plus de temps (code créateur long, curseur lent, MP3 de frappe complet). La durée effective s’affiche alors sous son champ.</li>
+<li data-i18n="timersTip3">Dans OBS, après « Appliquer », clique sur « Actualiser le cache de la page actuelle » : le widget repart du début du cycle.</li>
+</ul>
+</section>
+<section class="product-footer" id="productFooter">
+<div>
+<div class="footer-heading" data-i18n="findMe">Retrouve-moi</div>
+<div class="footer-network-list" id="footerNetworkList"></div>
+</div>
+<div class="footer-creator"><strong>Code créateur : SAPAC</strong><span>#publicité</span></div>
+<div class="release-trust" id="releaseTrust"><strong data-i18n="testedBuild">Version testée</strong><span data-i18n="malwareNotice">Aucun exécutable, aucun serveur : tout reste sur ton ordinateur. Seule la police Google Fonts choisie est téléchargée (et intégrée à index.html).</span><span data-i18n="aiNotice">Conçu avec l’assistance d’outils d’IA.</span></div>
+</section>
+</main>
+<div class="savebar">
+<div class="savebar-info"><strong data-i18n="readyToApply">Prêt à appliquer tes réglages ?</strong><span data-i18n="saveHint" id="saveHint">Tes réglages sont sauvegardés automatiquement. Le bouton final génère le index.html autonome à utiliser dans OBS.</span></div>
+<button class="btn danger" data-i18n="resetAll" id="resetAllBtn" type="button">Réinitialiser tout</button>
+<button class="btn primary large" data-i18n="saveApply" id="saveAllBtn" type="button">Appliquer et générer index.html</button>
+</div>
+
+<div class="modal-backdrop" hidden="" id="folderConnectModal">
+<div aria-labelledby="folderConnectTitle" aria-modal="true" class="modal-card startup-card" role="dialog">
+<div class="modal-heading"><div class="modal-icon info" aria-hidden="true">&#128193;</div><div class="modal-title"><span class="eyebrow" data-i18n="firstLaunch">CONNEXION</span><h2 id="folderConnectTitle">Connexion au dossier du widget</h2></div></div>
+<div class="info-callout"><strong id="folderConnectLead"></strong><p id="folderConnectText"></p></div>
+<div class="callout-error" hidden="" id="folderConnectError" role="alert"></div>
+<ol class="startup-steps" id="folderConnectSteps"></ol>
+<div class="modal-footer startup-connect-footer"><button class="btn ghost" data-i18n="later" id="connectLaterBtn" type="button">Plus tard</button><button class="btn primary large" id="connectNowBtn" type="button">OK · Choisir le dossier</button></div>
+</div>
+</div>
+<div class="modal-backdrop" hidden="" id="resetConnectionModal">
+<div aria-modal="true" class="modal-card warning-card" role="dialog">
+<div class="modal-heading"><div class="modal-icon warn" aria-hidden="true">!</div><div class="modal-title"><span class="eyebrow" data-i18n="warning">ATTENTION</span><h2 data-i18n="resetConnectionTitle">Réinitialiser la connexion au dossier</h2></div></div>
+<p class="warning-text" data-i18n="resetConnectionText">Si tu réinitialises la connexion, le Dashboard oublie le dossier choisi. Il faudra reconnecter le dossier « LeSapac Social Rotator » au prochain lancement de l’application.</p>
+<p class="warning-text soft" data-i18n="resetConnectionReassure">Tes fichiers, tes réglages et ton index.html ne sont pas supprimés.</p>
+<div class="modal-footer"><button class="btn ghost" data-i18n="cancel" id="cancelResetConnectionBtn" type="button">Annuler</button><button class="btn danger" data-i18n="resetConnectionConfirm" id="confirmResetConnectionBtn" type="button">Réinitialiser la connexion</button></div>
+</div>
+</div>
+<div class="modal-backdrop" hidden="" id="assetRulesModal">
+<div aria-labelledby="assetRulesTitle" aria-modal="true" class="modal-card" role="dialog">
+<div class="modal-heading"><div class="modal-icon info" aria-hidden="true">i</div><div class="modal-title"><span class="eyebrow" data-i18n="fileRules">FORMATS FICHIERS</span><h2 data-i18n="assetRulesTitle" id="assetRulesTitle">Formats obligatoires des fichiers personnalisés</h2></div><button class="icon-btn" id="closeAssetRulesModal" type="button">×</button></div>
+<p class="warning-text" data-i18n="assetRulesIntro">Les fichiers par défaut restent intégrés. Seuls tes fichiers personnalisés sont copiés dans les dossiers ci-dessous.</p>
+<div class="asset-rules-grid">
+<div class="asset-rule-card"><strong>Images/Importees/</strong><p data-i18n="assetLogoRule">Réservé aux images de sous-catégories personnalisées (PNG ou JPG, converties en PNG 512 px). Les logos des réseaux sont des pictogrammes vectoriels intégrés (Images/Pictogrammes/).</p><span class="asset-rule-path">Images/Importees/</span></div>
+<div class="asset-rule-card"><strong>Sons/</strong><p data-i18n="assetSoundRule">Les sons par défaut sont intégrés. Les MP3 personnalisés (2 Mo max) sont rangés dans Sons/ puis intégrés directement à index.html : OBS ne dépend d’aucun fichier externe.</p><span class="asset-rule-path">Sons/ → index.html</span></div>
+<div class="asset-rule-card"><strong>Polices/</strong><p data-i18n="assetFontRule">WOFF2 recommandé. WOFF2, WOFF, TTF ou OTF acceptés · max 8 Mo.</p><span class="asset-rule-path">Polices/</span></div>
+<div class="asset-rule-card"><strong>Medias/</strong><p data-i18n="assetMediaRule">PNG, JPG/JPEG ou MP4. Les médias restent dans leur format d’origine et sont recadrés visuellement par le widget.</p><span class="asset-rule-path">Medias/</span></div>
+<div class="asset-rule-card"><strong>Backup/</strong><p data-i18n="assetBackupRule">JSON uniquement. « Exporter la configuration » crée une sauvegarde datée réimportable depuis le Dashboard.</p><span class="asset-rule-path">Backup/</span></div>
+<div class="asset-rule-card"><strong>Config/</strong><p data-i18n="assetConfigRule">Brouillon enregistré automatiquement et trace de la connexion au dossier. Ne pas modifier à la main.</p><span class="asset-rule-path">Config/</span></div>
+</div>
+<div class="asset-rule-note" data-i18n="assetCopyHelp">Le Dashboard range les fichiers personnalisés dans le dossier adapté pendant l’édition, puis les intègre au index.html autonome au moment de l’export final.</div>
+<div class="modal-footer"><button class="btn primary" data-i18n="done" id="assetRulesDoneBtn" type="button">Terminé</button></div>
+</div>
+</div>
+<div class="modal-backdrop" hidden="" id="globalColorModal">
+<div aria-modal="true" class="modal-card warning-card" role="dialog">
+<div class="modal-heading"><div class="modal-icon warn" aria-hidden="true">!</div><div class="modal-title"><span class="eyebrow" data-i18n="warning">ATTENTION</span><h2 data-i18n="globalColorTitle">Appliquer une couleur globale</h2></div><button class="icon-btn" id="closeGlobalColorModal" type="button">×</button></div>
+<p class="warning-text" data-i18n="globalColorWarning">Attention, cela modifie tous les textes. Si vous souhaitez modifier seulement une catégorie, vous pouvez la configurer indépendamment dans ses paramètres.</p>
+<div class="modal-footer"><button class="btn ghost" data-i18n="cancel" id="cancelGlobalColorBtn" type="button">Annuler</button><button class="btn primary" data-i18n="globalColorConfirm" id="confirmGlobalColorBtn" type="button">Appliquer à tous les textes</button></div>
+</div>
+</div>
+<div class="modal-backdrop" hidden="" id="sizeWarningModal">
+<div aria-modal="true" class="modal-card warning-card" role="dialog">
+<div class="modal-heading"><div class="modal-icon warn" aria-hidden="true">!</div><div class="modal-title"><span class="eyebrow" data-i18n="warning">ATTENTION</span><h2 data-i18n="sizeWarningTitle">Modifier la taille du widget</h2></div></div>
+<p class="warning-text" data-i18n="sizeWarningText">Modifier manuellement la largeur ou la hauteur peut créer des marges visuelles différentes selon OBS et la résolution utilisée. Le widget ajuste automatiquement son contenu pour rester visible, mais 1920 × 1080 px reste le format recommandé.</p>
+<div class="modal-footer"><button class="btn ghost" data-i18n="sizeKeep" id="cancelSizeBtn" type="button">Garder 1920 × 1080</button><button class="btn primary" data-i18n="sizeConfirm" id="confirmSizeBtn" type="button">Modifier la taille</button></div>
+</div>
+</div>
+
+<div class="modal-backdrop" hidden="" id="helpModal">
+<div aria-labelledby="helpModalTitle" aria-modal="true" class="modal-card help-card" role="dialog">
+<div class="modal-heading"><div class="modal-icon info" aria-hidden="true">?</div><div class="modal-title"><span class="eyebrow" data-i18n="help">AIDE</span><h2 data-i18n="helpTitle" id="helpModalTitle">Guide d’utilisation</h2></div><button class="icon-btn" id="closeHelpModal" type="button">×</button></div>
+<pre class="help-readme" id="helpReadme"></pre>
+<div class="modal-footer"><button class="btn ghost" data-i18n="openReadme" id="openReadmeBtn" type="button">Ouvrir le fichier texte</button><button class="btn primary" data-i18n="done" id="helpDoneBtn" type="button">Terminé</button></div>
+</div></div>
+<div class="modal-backdrop" hidden="" id="cursorModal">
+<div aria-labelledby="cursorModalTitle" aria-modal="true" class="modal-card" role="dialog">
+<div class="modal-heading"><div class="modal-title"><span class="eyebrow" data-i18n="cursors">CURSEURS</span><h2 data-i18n="chooseCursor" id="cursorModalTitle">Choisir un curseur</h2></div><button class="icon-btn" id="closeCursorModal" type="button">×</button></div>
+<div class="cursor-gallery" id="cursorGallery"></div>
+<div class="modal-footer"><label class="btn ghost file-label"><span data-i18n="browseImage">Parcourir une image</span><input accept="image/png,image/webp,image/svg+xml" hidden="" id="modalCursorFile" type="file"/></label><button class="btn primary" data-i18n="done" id="cursorModalDone" type="button">Terminé</button></div>
+</div>
+</div>
+<div class="modal-backdrop" hidden="" id="confirmModal">
+<div aria-labelledby="confirmTitle" aria-modal="true" class="modal-card warning-card" role="alertdialog">
+<div class="modal-heading"><div class="modal-icon warn" id="confirmIcon" aria-hidden="true">!</div><div class="modal-title"><span class="eyebrow" data-i18n="warning">ATTENTION</span><h2 id="confirmTitle"></h2></div></div>
+<p class="warning-text" id="confirmText"></p>
+<div class="modal-footer"><button class="btn ghost" id="confirmCancelBtn" type="button"></button><button class="btn primary" id="confirmOkBtn" type="button"></button></div>
+</div>
+</div>
+<div class="toast" hidden="" id="toast"></div>
+<script src="JavaScript/widget/timing.js"></script>
+<script src="JavaScript/widget/audio.js"></script>
+<script src="JavaScript/data/guide.js"></script>
+<script src="JavaScript/dashboard/i18n.js"></script>
+<script src="JavaScript/dashboard/dashboard.js"></script></body>
+</html>

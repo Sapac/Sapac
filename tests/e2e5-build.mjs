@@ -1,0 +1,22 @@
+import {launch,openDashboard,readProj,check,summary,MODERN} from './h64.mjs';
+import fs from 'fs';
+const A=f=>process.cwd()+'/assets/'+f;
+const errs=[];const {b,ctx}=await launch();const p=await openDashboard(ctx,errs);
+await p.click('#connectNowBtn');await p.waitForTimeout(1500);
+const setRange=(sel,v)=>p.evaluate(([s,v])=>{const e=document.querySelector(s);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))},[sel,v]);
+const setCheck=(sel,v)=>p.evaluate(([s,v])=>{const e=document.querySelector(s);if(e.checked!==v)e.closest('label').click()},[sel,v]);
+await setRange('#fixedScaleRange','90');await p.click('#placementGrid [data-placement="bottom-right"]');
+await p.setInputFiles('#followCustomSoundInput',A('short-bell.mp3'));await p.waitForTimeout(1200);
+await p.setInputFiles('#keyboardCustomSoundInput',A('typing.mp3'));await p.waitForTimeout(2200);
+await p.setInputFiles('#mediaFileInput',A('banner.png'));await p.waitForTimeout(1500);
+await p.fill('#creatorCode','SAPAC');
+// réseaux : TikTok, YouTube et Twitch seulement pour un cycle court
+for(const id of ['instagram','kick','snapchat','x','threads']) await setCheck(`.network-editor[data-network-id="${id}"] [data-enabled]`,false);
+await p.fill('#loopSeconds','5');await p.waitForTimeout(600);
+await p.click('#saveAllBtn');await p.waitForTimeout(7000);
+const idx=await readProj(p,'index.html');fs.writeFileSync('final-index.html',idx);
+console.log('index.html:',Math.round(idx.length/1024),'Ko');
+check(idx.includes('"followCustomFile":"data:audio/mpeg;base64,')&&idx.includes('"keyboardCustomFile":"data:audio/mpeg;base64,'),'sons personnalisés intégrés en Base64');
+check(idx.includes('"source":"data:image/png;base64,'),'bannière intégrée en Base64');
+check(!/"(Sons|Medias|Polices|Images\/Importees)\//.test(idx),'aucun chemin de fichier restant dans la configuration');
+await b.close();process.exit(summary()?1:0);

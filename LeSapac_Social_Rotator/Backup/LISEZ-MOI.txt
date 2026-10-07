@@ -1,0 +1,2 @@
+Sauvegardes de ta configuration (fichiers .json datés).
+Créées par le bouton « Exporter la configuration » du Dashboard ; réimportables avec « Importer la configuration ».

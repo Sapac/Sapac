@@ -1,0 +1,2 @@
+Images importées dans les sous-catégories des réseaux (converties automatiquement en PNG 512 × 512 px).
+Elles sont intégrées à index.html lors de « Appliquer ».

@@ -1,0 +1,8 @@
+LESAPAC SOCIAL ROTATOR — SONS PAR DÉFAUT
+
+Les trois effets sonores par défaut (clic de souris, frappe de clavier mécanique, cloche) ont été créés pour ce projet
+par synthèse sonore procédurale. Aucun échantillon tiers (soundboard, banque de sons, jeu vidéo) n'est utilisé.
+Ils sont fournis en MP3 dans Sons/Par-defaut/ et encodés en Base64 dans JavaScript/data/default-sounds.js.
+Ils peuvent être distribués avec LeSapac Social Rotator.
+
+Les fichiers audio importés par l'utilisateur restent sous sa responsabilité (droits d'auteur et licences).

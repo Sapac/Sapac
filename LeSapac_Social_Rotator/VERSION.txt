@@ -1,0 +1,3 @@
+LeSapac Social Rotator — Édition Google Chrome
+Version : 6.4.0
+Build   : audio WebAudio + sons réalistes / timers exacts / compatible OBS 29-31 (Chromium 103+) / connexion au dossier "LeSapac Social Rotator"

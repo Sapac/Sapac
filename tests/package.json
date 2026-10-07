@@ -1,0 +1,8 @@
+{
+  "name": "lesapac-social-rotator-tests",
+  "private": true,
+  "type": "module",
+  "description": "Tests de bout en bout de LeSapac Social Rotator (Playwright).",
+  "scripts": { "test": "bash run-all.sh" },
+  "devDependencies": { "playwright": "^1.56.1" }
+}

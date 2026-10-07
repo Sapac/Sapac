@@ -1,0 +1,6 @@
+# Archives générées (publiées dans releases/)
+LeSapac_Social_Rotator/dist/
+# Généré par le bouton « Appliquer » du Dashboard : jamais versionné dans le paquet
+LeSapac_Social_Rotator/index.html
+node_modules/
+__pycache__/

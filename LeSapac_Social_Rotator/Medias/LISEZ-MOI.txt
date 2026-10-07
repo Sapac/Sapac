@@ -1,0 +1,2 @@
+Images (PNG, JPG) et vidéos (MP4) de la bannière personnalisée.
+Le Dashboard y copie le fichier choisi ; il est ensuite intégré à index.html lors de « Appliquer ».

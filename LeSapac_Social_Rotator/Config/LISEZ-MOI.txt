@@ -1,0 +1,4 @@
+Dossier géré automatiquement par le Dashboard.
+- user-config.js : brouillon de tes réglages (enregistré automatiquement).
+- connexion.js   : trace de la connexion au dossier du projet.
+Ne pas modifier à la main. Supprimer ce dossier n'est pas dangereux : il sera recréé.

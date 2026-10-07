@@ -1,0 +1,3 @@
+MP3 personnalisés importés depuis le Dashboard (2 Mo maximum chacun).
+Ils sont intégrés à index.html lors de « Appliquer » : OBS n'utilise jamais ce dossier directement.
+Sons/Par-defaut contient les 3 sons d'origine, à titre de référence.

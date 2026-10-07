@@ -1,0 +1,7 @@
+PICTOGRAMMES DE MARQUES
+
+Les pictogrammes TikTok, YouTube, Instagram, Twitch, Snapchat, Threads et X proviennent de Font Awesome Free 6.7.2
+(https://fontawesome.com), sous licence Creative Commons Attribution 4.0 (CC BY 4.0) :
+https://creativecommons.org/licenses/by/4.0/
+Les pictogrammes Kick et Générique sont des tracés vectoriels propres au projet.
+Les marques citées appartiennent à leurs propriétaires respectifs.

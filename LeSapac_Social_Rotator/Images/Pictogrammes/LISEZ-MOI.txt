@@ -1,0 +1,4 @@
+Logos vectoriels (SVG) des réseaux, fournis pour référence.
+Les pictogrammes réellement utilisés par le Dashboard et le widget sont dans JavaScript/data/pictograms.js
+(ils changent de couleur librement, sans fichier image).
+Brand pictograms : Font Awesome Free 6.7.2 (CC BY 4.0) ; Kick et Générique : tracés du projet.

@@ -1,0 +1,24 @@
+import { chromium } from 'playwright';
+import {check,summary} from './h64.mjs';
+const exe=process.env.CHROME;
+const b=await chromium.launch({executablePath:exe||undefined,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+const p=await b.newPage({viewport:{width:1600,height:1000}});
+const errs=[],failed=[];
+p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,160)+' @'+m.location().url.slice(-40))});
+p.on('requestfailed',r=>failed.push(r.url().slice(-60)));
+await p.goto('file:///home/user/Sapac/LeSapac_Social_Rotator/Dashboard.html');await p.waitForTimeout(3000);
+const ua=await p.evaluate(()=>navigator.userAgent.match(/Chrome\/[\d.]+/)[0]);console.log(ua);
+check(errs.length===0,'aucune erreur en file:// '+(errs.length?JSON.stringify(errs):''));
+check(failed.length===0,'aucune ressource introuvable '+(failed.length?JSON.stringify(failed):''));
+check(await p.isVisible('#folderConnectModal'),'fenêtre de connexion affichée (premier lancement)');
+const f=p.frames().find(x=>x.url()==='about:srcdoc');
+check(!!f,'aperçu srcdoc présent');
+check((await f.evaluate(()=>document.querySelectorAll('.scene').length))>=9,'widget chargé dans l\'aperçu depuis les fichiers locaux');
+check(await p.evaluate(async()=>{await document.fonts.load('600 16px Inter');return document.fonts.check('600 16px Inter')}),'police Inter locale chargée (Polices/Interface)');
+check(await p.evaluate(()=>!!window.LESAPAC_README&&!!window.LESAPAC_I18N&&!!window.LESAPAC_TIMING),'scripts de données et de timers chargés');
+// clic dans la page puis test audio de l'aperçu
+await p.click('#connectLaterBtn');await p.click('#replayPreviewBtn');await p.waitForTimeout(2600);
+const ev=await f.evaluate(()=>window.__LESAPAC_AUDIO__.events.map(e=>e.channel+':'+e.via));
+check(ev.length>=1&&ev.every(x=>x.endsWith('webaudio')||x.endsWith('element')),'aperçu: son joué après un clic ('+ev.join(' ')+')');
+await p.screenshot({path:'filetest-'+ua.replace(/\W/g,'')+'.png',fullPage:true});
+await b.close();process.exit(summary()?1:0);
