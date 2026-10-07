@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>LeSapac Social Rotator · Dashboard</title>
+<style>
+:root{
+  --bg:#0b0f16;--panel:#131a25;--panel2:#0f151e;--field:#0c121a;--border:#243044;--border2:#2f3d54;--text:#f4f7fb;--muted:#9aa6b8;
+  --accent:#00f5a0;--accent2:#9146ff;--danger:#ff6b81;--warn:#ffc857;--ok:#4ee3a8;
+  --radius:18px;--radius-sm:12px;font-family:Inter,"Segoe UI",Arial,sans-serif;color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5}
+body{background:radial-gradient(1200px 600px at 85% -10%,rgba(145,70,255,.10),transparent 60%),radial-gradient(900px 500px at 0% 0%,rgba(0,245,160,.07),transparent 55%),var(--bg)}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---- Barre du haut ---- */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:16px;padding:14px 28px;background:rgba(10,14,21,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand-badge{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#06110c;flex:none}
+.brand h1{font-size:17px;margin:0;line-height:1.2}.brand p{font-size:12.5px;color:var(--muted);margin:2px 0 0}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px;border:1px solid var(--border);border-radius:999px;background:var(--panel2);color:var(--muted);font-size:13px;white-space:nowrap}
+.pill::before{content:"";width:9px;height:9px;border-radius:50%;background:#667085;flex:none}
+.pill.ok{color:#c3f7e0;border-color:rgba(78,227,168,.35)}.pill.ok::before{background:var(--ok)}
+.pill.warn{color:#ffe3a3;border-color:rgba(255,200,87,.4)}.pill.warn::before{background:var(--warn)}
+.pill.bad{color:#ffc3cc;border-color:rgba(255,107,129,.4)}.pill.bad::before{background:var(--danger)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--border2);background:#1a2332;color:var(--text);border-radius:12px;padding:10px 16px;font-weight:700;font-size:14px;transition:.15s ease;text-decoration:none}
+.btn:hover{border-color:#4a5d7b;background:#202b3d}
+.btn.primary{background:linear-gradient(135deg,#00d98c,#00f5a0);color:#05110c;border-color:transparent}.btn.primary:hover{filter:brightness(1.07)}
+.btn.small{padding:7px 12px;font-size:13px;border-radius:10px}
+.btn.danger{color:#ffb8c3}.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ---- Structure ---- */
+.shell{max-width:1560px;margin:0 auto;padding:28px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px}
+.step{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border:1px solid var(--border);border-radius:var(--radius);background:var(--panel)}
+.step b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(0,245,160,.12);color:var(--accent);font-size:14px;flex:none}
+.step strong{display:block;font-size:14px}.step span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(460px,.95fr);gap:28px;align-items:start}
+.settings{display:grid;gap:22px}
+.preview-col{position:sticky;top:96px;display:grid;gap:22px}
+
+/* ---- Panneaux ---- */
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.panel>summary,.panel>.phead{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px;cursor:pointer;user-select:none}
+.panel>summary::-webkit-details-marker{display:none}
+.panel>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:.2s;margin:0 4px 4px 0;flex:none}
+.panel[open]>summary::after{transform:rotate(225deg);margin:4px 4px 0 0}
+.panel[open]>summary,.panel>.phead{border-bottom:1px solid var(--border)}
+.panel>.phead{cursor:default}
+.eyebrow{font-size:11px;letter-spacing:.16em;font-weight:900;color:var(--accent);text-transform:uppercase}
+.panel h2{margin:3px 0 0;font-size:18px}.panel .sub{margin:4px 0 0;color:var(--muted);font-size:13px}
+.panel-body{padding:24px;display:grid;gap:22px}
+.grid{display:grid;gap:18px 20px}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.span2{grid-column:1/-1}
+.subtitle{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.divider{height:1px;background:var(--border);margin:2px 0}
+
+/* ---- Champs ---- */
+.field{display:grid;gap:8px;min-width:0;align-content:start}
+.field>label,.field>.lab{font-size:13px;font-weight:700;color:#dbe3ef}
+.field small,.hint-text{font-size:12.5px;color:var(--muted);line-height:1.45}
+input[type=text],input[type=number],select{width:100%;min-width:0;border:1px solid var(--border2);border-radius:11px;background:var(--field);padding:11px 13px;outline:none;font-size:14px}
+input[type=color]{width:100%;height:44px;padding:4px;border:1px solid var(--border2);border-radius:11px;background:var(--field);cursor:pointer}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,245,160,.1)}
+.toggle{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;cursor:pointer;min-height:44px}
+.toggle input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.color-pair{display:grid;grid-template-columns:64px 1fr;gap:10px}
+.range-row{display:grid;grid-template-columns:1fr 64px;gap:12px;align-items:center;min-height:44px}
+.range-row input{accent-color:var(--accent);width:100%}.range-row output{text-align:right;font-size:13px;color:#dce4ef;font-variant-numeric:tabular-nums}
+.placement{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:420px}
+.placement button{border:1px solid var(--border2);background:var(--panel2);color:#a9b5c7;border-radius:10px;padding:11px 6px;font-size:13px;font-weight:600}
+.placement button:hover{border-color:#4a5d7b}
+.placement button.active{color:#04100b;background:var(--accent);border-color:var(--accent);font-weight:800}
+
+/* ---- Réseaux ---- */
+.network-list{display:grid;gap:16px}
+.net{border:1px solid var(--border);border-radius:16px;background:var(--panel2);padding:18px;display:grid;gap:14px}
+.net-head{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:12px;align-items:center}
+.net-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.spacer{flex:1}
+.net-more>summary{cursor:pointer;color:var(--accent);font-weight:700;font-size:13.5px;padding:4px 0;list-style:none}
+.net-more>summary::-webkit-details-marker{display:none}.net-more>summary::before{content:"▸ ";}.net-more[open]>summary::before{content:"▾ ";}
+.net-more .grid{margin-top:16px}
+.empty-note{padding:26px;text-align:center;color:var(--muted);border:1px dashed var(--border2);border-radius:14px}
+
+/* ---- Audio ---- */
+.audio-list{display:grid;gap:14px}
+.audio-row{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,1.4fr) auto;gap:16px;align-items:center;padding:16px 18px;border:1px solid var(--border);border-radius:14px;background:var(--panel2)}
+.audio-row strong{display:block;font-size:14.5px}.audio-row .meta{font-size:12.5px;color:var(--muted)}
+.audio-file{display:grid;gap:4px;min-width:0}.filename{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#9fb0c7;font-size:12.5px}
+.audio-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.file-btn{position:relative;overflow:hidden}.file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+
+/* ---- Aperçu ---- */
+.preview-stage{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:14px;border:1px solid var(--border2);background-color:#111823;background-image:linear-gradient(45deg,#18212e 25%,transparent 25%),linear-gradient(-45deg,#18212e 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#18212e 75%),linear-gradient(-45deg,transparent 75%,#18212e 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0}
+.preview-stage iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;background:transparent;pointer-events:none}
+.preview-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.note{padding:16px 18px;border-radius:14px;background:rgba(0,245,160,.06);border:1px solid rgba(0,245,160,.2);font-size:13.5px;color:#c0ddd1;line-height:1.6}
+.note.warn{background:rgba(255,200,87,.07);border-color:rgba(255,200,87,.3);color:#f1dcaa}
+.note ol{margin:8px 0 0;padding-left:20px}.note li{margin:3px 0}
+.log{max-height:170px;overflow:auto;border-radius:12px;background:#080c12;border:1px solid var(--border);padding:12px 14px;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:#93a3b8;white-space:pre-wrap}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.footer{padding:26px 4px 8px;color:#66758c;font-size:12px;text-align:center;line-height:1.6}
+.toast{position:fixed;right:24px;bottom:24px;z-index:200;max-width:400px;padding:14px 18px;border-radius:14px;background:#172131;border:1px solid #3a4b66;box-shadow:0 15px 50px #0008;font-size:14px;color:#e3ebf6}
+.toast.ok{border-color:rgba(78,227,168,.5)}.toast.bad{border-color:rgba(255,107,129,.55)}
+
+@media(max-width:1180px){.layout{grid-template-columns:1fr}.preview-col{position:static;order:-1}.steps{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.shell{padding:14px}.topbar{padding:10px 14px}.brand p,.pill{display:none}.grid.two,.grid.three,.steps{grid-template-columns:1fr}.net-head{grid-template-columns:1fr}.audio-row{grid-template-columns:1fr}.audio-actions{justify-content:flex-start}.panel>summary,.panel>.phead,.panel-body{padding:16px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-badge">LS</div><div><h1>LeSapac Social Rotator</h1><p>Dashboard · Chrome → OBS</p></div></div>
+  <div class="top-actions">
+    <span id="folderStatus" class="pill">Dossier non connecté</span>
+    <button id="connectBtn" class="btn" type="button">Connecter le dossier</button>
+    <button id="applyBtn" class="btn primary" type="button">Appliquer → index.html</button>
+  </div>
+</header>
+
+<main class="shell">
+  <section class="steps" aria-label="Étapes">
+    <div class="step"><b>1</b><div><strong>Connecter</strong><span>Choisis le dossier où se trouve ce Dashboard.</span></div></div>
+    <div class="step"><b>2</b><div><strong>Personnaliser</strong><span>Réseaux, code créateur, bannière et sons.</span></div></div>
+    <div class="step"><b>3</b><div><strong>Appliquer</strong><span>Génère (ou met à jour) index.html.</span></div></div>
+    <div class="step"><b>4</b><div><strong>Ajouter dans OBS</strong><span>Source navigateur → fichier local.</span></div></div>
+  </section>
+
+  <div class="layout">
+    <div class="settings">
+
+      <details class="panel" open>
+        <summary><div><span class="eyebrow">Widget</span><h2>Apparence & placement</h2><p class="sub">Le canevas exporté fait 1920 × 1080, idéal pour OBS.</p></div></summary>
+        <div class="panel-body">
+          <div class="grid two">
+            <div class="field"><label for="scale">Échelle du widget</label><div class="range-row"><input id="scale" type="range" min="50" max="180" step="5"><output id="scaleOut"></output></div></div>
+            <div class="field"><label for="fontFamily">Police</label><select id="fontFamily"></select></div>
+            <div class="field"><label for="canvasBg">Fond du canevas</label><div class="color-pair"><input id="canvasBg" type="color"><input id="canvasBgText" type="text" maxlength="7" aria-label="Couleur du fond (hexadécimal)"></div></div>
+            <div class="field"><label for="canvasOpacity">Opacité du fond</label><div class="range-row"><input id="canvasOpacity" type="range" min="0" max="100" step="1"><output id="canvasOpacityOut"></output></div><small>0 % = fond transparent dans OBS (recommandé).</small></div>
+            <div class="field"><label class="toggle"><input id="loopEnabled" type="checkbox"> Relancer en boucle</label><small>Désactivé : le widget joue une seule fois puis disparaît.</small></div>
+          </div>
+          <div class="field"><span class="lab">Position dans le canevas</span><div id="placement" class="placement"></div></div>
+          <div class="divider"></div>
+          <p class="subtitle">Cadre autour du widget</p>
+          <div class="grid two">
+            <div class="field span2"><label class="toggle"><input id="frameEnabled" type="checkbox"> Activer le cadre (il suit automatiquement le panneau affiché)</label></div>
+            <div class="field"><label for="framePadding">Marge du cadre</label><div class="range-row"><input id="framePadding" type="range" min="0" max="100" step="1"><output id="framePaddingOut"></output></div></div>
+            <div class="field"><label for="frameRadius">Arrondi du cadre</label><div class="range-row"><input id="frameRadius" type="range" min="0" max="80" step="1"><output id="frameRadiusOut"></output></div></div>
+            <div class="field"><label for="frameBg">Fond du cadre</label><div class="color-pair"><input id="frameBg" type="color"><input id="frameBgText" type="text" maxlength="7" aria-label="Fond du cadre (hexadécimal)"></div></div>
+            <div class="field"><label for="frameOpacity">Opacité du cadre</label><div class="range-row"><input id="frameOpacity" type="range" min="0" max="100" step="1"><output id="frameOpacityOut"></output></div></div>
+            <div class="field"><label for="frameBorderColor">Couleur du contour</label><div class="color-pair"><input id="frameBorderColor" type="color"><input id="frameBorderColorText" type="text" maxlength="7" aria-label="Couleur du contour (hexadécimal)"></div></div>
+            <div class="field"><label for="frameBorderWidth">Épaisseur du contour</label><div class="range-row"><input id="frameBorderWidth" type="range" min="0" max="16" step="1"><output id="frameBorderWidthOut"></output></div></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="panel" open>
+        <summary><div><span class="eyebrow">Réseaux</span><h2>Panneaux sociaux</h2><p class="sub">Chaque réseau s’affiche à tour de rôle dans le widget.</p></div></summary>
+        <div class="panel-body">
+          <div><button id="addNetwork" class="btn small" type="button">+ Ajouter un réseau</button></div>
+          <div id="networkList" class="network-list"></div>
+        </div>
+      </details>
+
+      <details class="panel">
+        <summary><div><span class="eyebrow">Créateur</span><h2>Code créateur</h2><p class="sub">Un son de clavier est joué à chaque caractère, puis un clic sur OK.</p></div></summary>
+        <div class="panel-body">
+          <div class="grid two">
+            <div class="field"><label class="toggle"><input id="creatorEnabled" type="checkbox"> Afficher le code créateur</label></div>
+            <div class="field"><label class="toggle"><input id="creatorLock" type="checkbox"> Bloquer l’aperçu sur ce panneau</label></div>
+            <div class="field"><label for="creatorTitle">Titre</label><input id="creatorTitle" type="text" maxlength="60"></div>
+            <div class="field"><label for="creatorCode">Code</label><input id="creatorCode" type="text" maxlength="32"></div>
+            <div class="field"><label for="creatorDuration">Durée d’affichage (secondes)</label><input id="creatorDuration" type="number" min="3.5" max="30" step="0.5"><small>Allongée automatiquement si le code est long.</small></div>
+            <div class="field"><label for="creatorAccent">Couleur du bouton OK</label><input id="creatorAccent" type="color"></div>
+            <div class="field"><label for="creatorBg">Couleur de fond</label><input id="creatorBg" type="color"></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="panel">
+        <summary><div><span class="eyebrow">Bannière</span><h2>Image ou vidéo personnalisée</h2><p class="sub">Les vidéos sont toujours muettes. Aucun son de bannière n’est exporté.</p></div></summary>
+        <div class="panel-body">
+          <div class="grid two">
+            <div class="field"><label class="toggle"><input id="bannerEnabled" type="checkbox"> Afficher la bannière</label></div>
+            <div class="field"><label class="toggle"><input id="bannerLock" type="checkbox"> Bloquer l’aperçu sur ce panneau</label></div>
+            <div class="field"><label for="bannerDuration">Durée d’affichage (secondes)</label><input id="bannerDuration" type="number" min="3.5" max="30" step="0.5"></div>
+            <div class="field"><label for="bannerFit">Ajustement</label><select id="bannerFit"><option value="contain">Contenir</option><option value="cover">Remplir</option></select></div>
+            <div class="field span2"><span class="lab">Fichier (PNG, JPG, WebP, GIF, MP4, WebM · 30 Mo max)</span>
+              <div class="row"><label class="btn small file-btn">Choisir un fichier<input id="bannerFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm"></label><button id="clearBanner" class="btn small danger" type="button">Supprimer</button><small id="bannerFileName">Aucun fichier sélectionné</small></div></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="panel" open>
+        <summary><div><span class="eyebrow">Audio</span><h2>Effets sonores</h2><p class="sub">Sons par défaut intégrés. Tu peux les remplacer par tes MP3 (8 Mo max).</p></div></summary>
+        <div class="panel-body">
+          <div class="grid two">
+            <div class="field"><label for="audioVolume">Volume général</label><div class="range-row"><input id="audioVolume" type="range" min="0" max="100" step="1"><output id="audioVolumeOut"></output></div></div>
+            <div class="field"><label class="toggle"><input id="audioMuted" type="checkbox"> Couper tous les sons</label></div>
+          </div>
+          <div class="audio-list" id="audioList"></div>
+        </div>
+      </details>
+
+      <details class="panel">
+        <summary><div><span class="eyebrow">Projet</span><h2>Sauvegarde & export</h2><p class="sub">Le projet est enregistré automatiquement dans le dossier connecté.</p></div></summary>
+        <div class="panel-body">
+          <div class="row">
+            <button id="saveProjectBtn" class="btn" type="button">Sauvegarder le projet</button>
+            <button id="exportBackupBtn" class="btn" type="button">Exporter la configuration (JSON)</button>
+            <label class="btn file-btn">Importer une configuration<input id="importBackupInput" type="file" accept="application/json,.json"></label>
+          </div>
+          <div id="logBox" class="log" role="log" aria-live="polite">Dashboard prêt.</div>
+        </div>
+      </details>
+    </div>
+
+    <aside class="preview-col">
+      <section class="panel static">
+        <div class="phead"><div><span class="eyebrow">Aperçu en direct</span><h2>Prévisualisation</h2><p class="sub">Rendu identique à index.html (sons compris).</p></div><button id="replayBtn" class="btn small" type="button">↻ Relancer</button></div>
+        <div class="panel-body">
+          <div id="previewStage" class="preview-stage"><iframe id="previewFrame" title="Aperçu du widget" tabindex="-1"></iframe></div>
+          <div class="preview-toolbar"><span id="previewLabel">Cycle automatique</span><span id="audioUnlock">Audio : cliquer sur la page pour activer</span></div>
+        </div>
+      </section>
+
+      <section class="panel static">
+        <div class="phead"><div><span class="eyebrow">Étape 3</span><h2>Appliquer à OBS</h2></div></div>
+        <div class="panel-body">
+          <div class="note" id="healthText">Connecte le dossier pour enregistrer le projet automatiquement. Sans dossier, « Appliquer » télécharge simplement index.html.</div>
+          <div id="indexInfo" class="hint-text">index.html : pas encore généré</div>
+          <button id="applyBtnSide" class="btn primary" type="button">Appliquer et générer index.html</button>
+          <div class="note warn"><strong>Dans OBS</strong>
+            <ol>
+              <li>Ajouter une source <em>Navigateur</em>, cocher <em>Fichier local</em> et choisir <strong>index.html</strong>.</li>
+              <li>Largeur <strong>1920</strong> · Hauteur <strong>1080</strong>.</li>
+              <li>Cocher <strong>Contrôler l’audio via OBS</strong> : les sons apparaissent alors dans le mixeur audio.</li>
+              <li>Après chaque modification : clique sur <strong>Appliquer</strong> puis, dans OBS, sur <em>Actualiser le cache de la page actuelle</em>.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+  <div class="footer">LeSapac Social Rotator · Pictogrammes de marques : Font Awesome Free 6.7.2 (CC BY 4.0). Les sons par défaut sont des créations originales intégrées au Dashboard.</div>
+</main>
+<div id="toast" class="toast" hidden></div>
+
+<!-- ======================================================================
+     Moteur du widget : un seul code pour l'aperçu ET pour index.html
+     ====================================================================== -->
+<script type="text/plain" id="widgetCss">
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}
+body{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#fff}
+.stage{position:fixed;inset:0;display:flex;padding:40px}
+.stage[data-pos^=top]{align-items:flex-start}.stage[data-pos^=middle],.stage[data-pos=center]{align-items:center}.stage[data-pos^=bottom]{align-items:flex-end}
+.stage[data-pos$=left]{justify-content:flex-start}.stage[data-pos$=center],.stage[data-pos=center]{justify-content:center}.stage[data-pos$=right]{justify-content:flex-end}
+.content{flex:none;transform:scale(var(--scale,1));position:relative}
+.frame{position:relative;padding:var(--fy,0) var(--fx,0);border-radius:var(--fr,0);background:rgba(var(--fbg,0,0,0),var(--fbo,0));border:var(--fbw,0) solid var(--fbc,transparent);animation:sapin .35s ease both}
+@keyframes sapin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card{min-width:540px;display:flex;align-items:center;gap:22px;padding:22px 25px;border-radius:28px;background:var(--cbg);border:3px solid var(--cbd);box-shadow:0 24px 70px rgba(0,0,0,.33)}
+.icon{width:74px;height:74px;border-radius:20px;display:grid;place-items:center;color:var(--ic);background:var(--ibg);border:var(--ibw) solid var(--ibc);flex:none}
+.icon svg{width:38px;height:38px}
+.copy{flex:1;min-width:0}
+.copy strong{display:block;color:#fff;font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.copy span{display:block;color:#b8c3d1;font-size:16px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.follow,.bell,.ok{border:0;border-radius:15px;color:#fff;background:var(--acc);font-family:inherit;font-weight:900;font-size:17px;line-height:1;padding:14px 18px}
+.follow.done{background:#1f9d68}.bell{width:52px;padding:14px 0;background:#243044}.bell.active{background:#d69c25}
+.cursor{position:absolute;top:0;left:0;width:28px;height:36px;opacity:0;z-index:10;pointer-events:none;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .18s}
+.cursor:before{content:"";position:absolute;inset:0;background:#fff;clip-path:polygon(0 0,0 85%,25% 64%,41% 100%,55% 93%,39% 60%,74% 60%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
+.cursor.click{scale:.82}
+.creator{min-width:600px;padding:28px;border-radius:28px;border:3px solid #314058;background:var(--crbg,#111a26);box-shadow:0 24px 70px rgba(0,0,0,.33)}
+.creator .lab{font-size:15px;color:#b8c3d1;font-weight:800;text-transform:uppercase;letter-spacing:.07em}
+.creatorline{display:grid;grid-template-columns:1fr auto;gap:14px;margin-top:12px}
+.creatorinput{height:60px;display:flex;align-items:center;padding:0 18px;border-radius:15px;background:#080d13;border:1px solid #314058;color:#fff;font-size:26px;font-weight:900;letter-spacing:.08em;overflow:hidden;white-space:nowrap}
+.ok{min-width:90px;background:var(--acc,#1979ff)}.ok.done{background:#1f9d68}
+.banner{width:780px;height:360px;border-radius:28px;overflow:hidden;border:3px solid #314058;background:#101720;box-shadow:0 24px 70px rgba(0,0,0,.33)}
+.banner img,.banner video{width:100%;height:100%;display:block;object-fit:var(--fit,contain);background:#000}
+.empty{color:#fff;padding:30px;background:#111a26;border-radius:20px;font-size:20px}
+.hint{position:fixed;right:12px;bottom:12px;z-index:50;padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.72);color:#fff;font:600 13px/1.3 system-ui,sans-serif;border:1px solid rgba(255,255,255,.25)}
+</script>
+
+<script type="text/plain" id="widgetJs">
+(function(){
+'use strict';
+var ICONS=window.__SAPAC_ICONS__||{};
+var PREVIEW=!!window.__SAPAC_PREVIEW__;
+var CFG=window.__SAPAC_CFG__||null;
+var bannerUrl=CFG&&CFG.banner?CFG.banner.dataUrl||'':'';
+var srcs=CFG&&CFG.audio?CFG.audio.sources||{}:{};
+var stage=document.getElementById('stage'),content=document.getElementById('content'),hintEl=document.getElementById('hint');
+var timers=[],cycleTimer=null,idx=0,lock=null,started=false;
+var NS='http://www.w3.org/2000/svg',KINDS=['click','bell','keyboard'];
+window.__SAPAC_SOUND_LOG__=[];
+
+function hex(c,f){return /^#[0-9a-f]{6}$/i.test(c)?c:f}
+function rgb(h){var v=parseInt(hex(h,'#000000').slice(1),16);return ((v>>16)&255)+','+((v>>8)&255)+','+(v&255)}
+function num(v,min,max,f){v=Number(v);if(!isFinite(v))return f;return Math.max(min,Math.min(max,v))}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function vars(e,o){for(var k in o)e.style.setProperty(k,o[k])}
+function post(m){if(!PREVIEW||window.parent===window)return;m.sapac=1;try{window.parent.postMessage(m,'*')}catch(e){}}
+function svg(key){var i=Object.prototype.hasOwnProperty.call(ICONS,key)?ICONS[key]:ICONS.generic;var s=document.createElementNS(NS,'svg');if(!i)return s;s.setAttribute('viewBox',i.viewBox);var p=document.createElementNS(NS,'path');p.setAttribute('d',i.path);p.setAttribute('fill','currentColor');s.appendChild(p);return s}
+
+/* ---------------- Audio : Web Audio + repli HTMLAudio ---------------- */
+var unlocked=!PREVIEW,AC=window.AudioContext||window.webkitAudioContext,ctx=null,buffers={},decoded={},pools={},cur={click:0,bell:0,keyboard:0};
+function ensureCtx(){if(ctx||!AC)return ctx;try{ctx=new AC();ctx.onstatechange=audioState}catch(e){ctx=null}return ctx}
+function resume(){unlocked=true;var c=ensureCtx();if(c)loadSounds();if(c&&c.state!=='running'){try{var p=c.resume();if(p&&p.catch)p.catch(function(){})}catch(e){}}audioState()}
+function audioState(){var s=ctx?ctx.state:'none';post({type:'audio',state:s});var inObs=!!window.obsstudio;var dbg=location.hash==='#debug';if(!hintEl)return;if(dbg){hintEl.hidden=false;hintEl.textContent='audio: '+s+' · obs: '+inObs;return}hintEl.hidden=PREVIEW||inObs||s==='running';hintEl.textContent='🔇 Clique pour activer le son'}
+function toBuf(url){var i=url.indexOf(',');if(i<0||url.slice(0,5)!=='data:')return null;var bin=atob(url.slice(i+1)),u=new Uint8Array(bin.length);for(var j=0;j<bin.length;j++)u[j]=bin.charCodeAt(j);return u.buffer}
+function loadSounds(){
+  var c=unlocked?ensureCtx():ctx;
+  KINDS.forEach(function(k){
+    var u=srcs[k];if(!u)return;if(decoded[k]===u&&(buffers[k]||!c))return;if(decoded[k]!==u){decoded[k]=u;buffers[k]=null;pools[k]=null}
+    if(c&&!buffers[k]){try{var ab=toBuf(u);if(ab){var pr=c.decodeAudioData(ab,function(b){if(decoded[k]===u)buffers[k]=b},function(){});if(pr&&pr.catch)pr.catch(function(){})}}catch(e){}}
+  });
+}
+function htmlPool(k){if(pools[k])return pools[k];if(!srcs[k])return null;pools[k]=[];for(var i=0;i<6;i++){var a=new Audio(srcs[k]);a.preload='auto';pools[k].push(a)}return pools[k]}
+function sound(k){
+  if(!CFG||!CFG.audio||CFG.audio.muted)return;
+  var vol=num(CFG.audio.volume,0,100,80)/100;if(vol<=0)return;
+  var c=unlocked?ensureCtx():ctx;if(c&&c.state!=='running')resume();
+  if(c&&c.state==='running'&&buffers[k]){
+    try{var s=c.createBufferSource();s.buffer=buffers[k];var g=c.createGain();g.gain.value=vol;s.connect(g);g.connect(c.destination);s.start(0);window.__SAPAC_SOUND_LOG__.push({k:k,via:'webaudio'});return}catch(e){}
+  }
+  if(!unlocked)return;
+  var p=htmlPool(k);if(!p)return;var a=p[cur[k]++%p.length];
+  try{a.pause();a.currentTime=0;a.volume=vol;var q=a.play();if(q&&q.catch)q.catch(function(){});window.__SAPAC_SOUND_LOG__.push({k:k,via:'html'})}catch(e){}
+}
+['pointerdown','keydown','touchstart'].forEach(function(n){window.addEventListener(n,resume,true)});
+
+/* ---------------- Rendu ---------------- */
+function clearAll(){timers.forEach(clearTimeout);timers=[];if(cycleTimer)clearTimeout(cycleTimer);cycleTimer=null}
+function later(fn,ms){timers.push(setTimeout(fn,ms))}
+function frame(){
+  var f=el('div','frame'),g=CFG.global.frame;
+  if(g&&g.enabled)vars(f,{'--fx':num(g.padding,0,100,24)+'px','--fy':num(g.padding,0,100,24)+'px','--fr':num(g.radius,0,80,24)+'px','--fbg':rgb(g.bg),'--fbo':num(g.opacity,0,100,12)/100,'--fbw':num(g.borderWidth,0,16,0)+'px','--fbc':hex(g.borderColor,'#ffffff')});
+  return f;
+}
+function setup(){
+  var g=CFG.global,pos=/^(top|middle|bottom)-(left|center|right)$|^center$/.test(g.placement)?g.placement:'bottom-center';
+  document.body.style.background='rgba('+rgb(g.canvasBg)+','+num(g.canvasOpacity,0,100,0)/100+')';
+  stage.dataset.pos=pos;
+  content.style.fontFamily=g.fontFamily;
+  var ox=/left$/.test(pos)?'left':/right$/.test(pos)?'right':'center',oy=/^top/.test(pos)?'top':/^bottom/.test(pos)?'bottom':'center';
+  content.style.transformOrigin=ox+' '+oy;
+  content.style.setProperty('--scale',num(g.scale,50,180,100)/100);
+}
+function fit(){
+  var fr=content.firstChild;if(!fr)return;var s=num(CFG.global.scale,50,180,100)/100;
+  var w=fr.offsetWidth*s,h=fr.offsetHeight*s,aw=Math.max(100,innerWidth-80),ah=Math.max(100,innerHeight-80),k=Math.min(1,aw/(w||1),ah/(h||1));
+  content.style.setProperty('--scale',s*k);
+}
+function move(c,target,card){
+  var parent=c.offsetParent||card,pr=parent.getBoundingClientRect(),tr=target.getBoundingClientRect(),k=(pr.width/(parent.offsetWidth||pr.width))||1;
+  c.style.opacity='1';c.style.transform='translate('+((tr.left-pr.left)/k+tr.width/k*.45)+'px,'+((tr.top-pr.top)/k+tr.height/k*.38)+'px)';
+}
+function showNetwork(n){
+  var f=frame(),card=el('div','card');
+  vars(card,{'--cbg':hex(n.cardBg,'#151d29'),'--cbd':hex(n.cardBorder,'#2d3950'),'--acc':hex(n.accent,'#9146ff')});
+  var ic=el('div','icon');vars(ic,{'--ibg':hex(n.iconBg,'#9146ff'),'--ic':hex(n.iconColor,'#ffffff'),'--ibw':num(n.iconBorder,0,16,0)+'px','--ibc':hex(n.iconBorderColor,'#ffffff')});ic.appendChild(svg(n.icon));
+  var copy=el('div','copy');copy.appendChild(el('strong','',n.name));copy.appendChild(el('span','',n.handle));
+  var follow=el('button','follow',n.button),bell=el('button','bell','🔔'),c=el('div','cursor');
+  follow.type='button';bell.type='button';
+  card.appendChild(ic);card.appendChild(copy);card.appendChild(follow);card.appendChild(bell);f.appendChild(card);f.appendChild(c);
+  content.textContent='';content.appendChild(f);fit();
+  later(function(){move(c,follow,card)},450);
+  later(function(){sound('click');c.classList.add('click');follow.classList.add('done');follow.textContent='✓'},900);
+  later(function(){c.classList.remove('click')},1030);
+  later(function(){move(c,bell,card)},1300);
+  later(function(){sound('bell');c.classList.add('click');bell.classList.add('active')},1750);
+  later(function(){c.classList.remove('click')},1880);
+}
+function creatorNeed(){return 500+Array.from(String(CFG.creator.code||'')).length*145+1500}
+function showCreator(){
+  var cr=CFG.creator,f=frame(),card=el('div','creator');vars(card,{'--crbg':hex(cr.bg,'#111a26')});
+  card.appendChild(el('div','lab',cr.title));
+  var line=el('div','creatorline'),input=el('div','creatorinput'),ok=el('button','ok','OK'),c=el('div','cursor');ok.type='button';vars(ok,{'--acc':hex(cr.accent,'#1979ff')});
+  line.appendChild(input);line.appendChild(ok);card.appendChild(line);card.appendChild(c);f.appendChild(card);
+  content.textContent='';content.appendChild(f);fit();
+  var chars=Array.from(String(cr.code||''));
+  chars.forEach(function(ch,i){later(function(){input.textContent+=ch;sound('keyboard')},500+i*145)});
+  var end=500+chars.length*145;
+  later(function(){move(c,ok,card)},end+250);
+  later(function(){sound('click');c.classList.add('click');ok.classList.add('done');ok.textContent='✓ OK'},end+720);
+  later(function(){c.classList.remove('click')},end+850);
+}
+function bannerOk(){return /^data:(image\/(png|jpeg|webp|gif)|video\/(mp4|webm))[;,]/.test(bannerUrl)}
+function showBanner(){
+  var b=CFG.banner;
+  if(!bannerOk()){content.textContent='';content.appendChild(el('div','empty','Bannière absente'));return}
+  var f=frame(),box=el('div','banner');box.style.setProperty('--fit',b.fit==='cover'?'cover':'contain');
+  if(b.assetType==='video'){var v=document.createElement('video');v.src=bannerUrl;v.autoplay=true;v.loop=true;v.muted=true;v.defaultMuted=true;v.volume=0;v.setAttribute('playsinline','');box.appendChild(v);var p=v.play();if(p&&p.catch)p.catch(function(){})}
+  else{var im=document.createElement('img');im.src=bannerUrl;im.alt='';box.appendChild(im)}
+  f.appendChild(box);content.textContent='';content.appendChild(f);fit();
+}
+function items(){
+  var a=[];CFG.networks.forEach(function(n){if(n.enabled)a.push({type:'network',n:n,ms:n.duration*1000,label:n.name})});
+  if(CFG.creator.enabled)a.push({type:'creator',ms:Math.max(CFG.creator.duration*1000,creatorNeed()),label:'Code créateur'});
+  if(CFG.banner.enabled&&bannerOk())a.push({type:'banner',ms:CFG.banner.duration*1000,label:'Bannière'});
+  return a.map(function(x){x.ms=Math.max(3500,x.ms||6000);return x});
+}
+function lockItem(){
+  if(!lock)return null;var all=[];
+  var n=lock.type==='network'?CFG.networks.filter(function(x){return x.id===lock.id})[0]:null;
+  if(lock.type==='network'&&n)return {type:'network',n:n,ms:Math.max(3500,n.duration*1000),label:n.name};
+  if(lock.type==='creator')return {type:'creator',ms:Math.max(3500,CFG.creator.duration*1000,creatorNeed()),label:'Code créateur'};
+  if(lock.type==='banner')return {type:'banner',ms:Math.max(3500,CFG.banner.duration*1000),label:'Bannière'};
+  return null;
+}
+function render(){
+  clearAll();if(!CFG)return;setup();
+  var locked=lockItem(),list=locked?[locked]:items();
+  if(!list.length){content.textContent='';post({type:'status',label:'Aucun élément actif'});return}
+  var i=locked?0:idx%list.length,it=list[i];
+  if(it.type==='network')showNetwork(it.n);else if(it.type==='creator')showCreator();else showBanner();
+  post({type:'status',label:(locked?'Aperçu verrouillé : ':'Cycle : ')+it.label+(locked?'':' ('+(i+1)+'/'+list.length+')')});
+  if(locked){cycleTimer=setTimeout(render,it.ms);return}
+  var last=i===list.length-1;
+  if(CFG.global.loopEnabled||!last)cycleTimer=setTimeout(function(){idx=(i+1)%list.length;render()},it.ms);
+  else cycleTimer=setTimeout(function(){content.textContent='';post({type:'status',label:'Terminé (boucle désactivée)'})},it.ms);
+}
+function begin(){started=true;loadSounds();audioState();idx=0;render()}
+
+window.addEventListener('message',function(e){
+  var d=e.data;if(!PREVIEW||e.source!==window.parent||!d||d.sapac!==1)return;
+  if(d.type==='config'){
+    if(typeof d.banner==='string')bannerUrl=d.banner;
+    if(d.sources&&typeof d.sources==='object')srcs=d.sources;
+    CFG=d.cfg;lock=d.lock||null;if(typeof d.idx==='number')idx=d.idx;
+    loadSounds();render();
+  }else if(d.type==='sound'&&KINDS.indexOf(d.kind)>=0){resume();sound(d.kind)}
+  else if(d.type==='unlock'){resume()}
+});
+window.addEventListener('obsSourceVisibleChanged',function(e){if(!CFG||PREVIEW)return;if(e.detail&&e.detail.visible){idx=0;render()}else clearAll()});
+window.addEventListener('resize',function(){if(content.firstChild&&CFG){setup();fit()}});
+if(PREVIEW){post({type:'ready'})}
+else{var go=function(){if(!started)begin()};if(document.readyState==='complete')go();else window.addEventListener('load',go)}
+})();
+</script>
+
+<script>
+'use strict';
+/* ================================================================
+   LeSapac Social Rotator · Dashboard autonome
+   - Aucun fichier externe requis (ouvrir Dashboard.html avec Chrome).
+   - Le projet est sauvegardé dans LeSapac.project.json après connexion.
+   - index.html n'est créé / mis à jour QUE par le bouton « Appliquer ».
+   - Sons et médias sont embarqués dans index.html (Data URL).
+   ================================================================ */
+const VERSION = '7.1.0';
+const DEFAULT_AUDIO = {
+  click: 'data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYxLjcuMTAzAAAAAAAAAAAAAAD/+0DAAAAAAAAAAAAAAAAAAAAAAABYaW5nAAAADwAAAAYAAAg/AHt7e3t7e3t7e3t7e3t7e3uUlJSUlJSUlJSUlJSUlJSUlLS0tLS0tLS0tLS0tLS0tLTNzc3Nzc3Nzc3Nzc3Nzc3NzfPz8/Pz8/Pz8/Pz8/Pz8/Pz/////////////////////wAAAABMYXZjNjEuMTkAAAAAAAAAAAAAAAAkBc0AAAAAAAAIPzqTaMAAAAAAAP/70MQAAAY4A3uUEAAkQcLuvzWACCQdbUl/yAjggGIIAgCDmggCAIAgD5/KHJP4jB//iAEAQfy4P//gg7xACH8QHP////BBWG9yMpmdoNmL5SIsIggEgZYI8heFKyBNFzRFUhwKrALEwMs1hloxghKPoADhQUSiyoaBRwDcQv4RAijBkAyUDZZS6i9o3GUyy/DuSR56Vrr+N0e12l/wUwJtnKsSeNtmvxWAn0Yhewh2kzmJc4Mxbu0sRllBPQ9chONNfoO6jF+UUcptVpVEZdD1iknZ2XxynrZ0tWlt5WrtvK3GaC/EZNcps6tatEotanbFS3MRO7fpt2cNf9T+dyvU1DSflXl0cjuefbGreGVqzq3e3Zzpd4ztzfN5Y5fZprec3KX+lk/HOUEcuTVbGX47s5YcoP/////////////8N3KbCrh//////////////NS+WxSgfq0qg93JyHdY224gWjAUAyaPgqgcZQ9DBG6HGwwUzdYJlcqkMMroAPB6esPtM7Xmnnlz2V6s9Wd7LVruWtSemzzgcEqjwdPSQFCREFnniQaAwiFiwNAuIwg0aCpkHkpEiAseJWpfjnv7dnJVCXmnw09+JSs9V9uBeTlwrJfcoL7DgkopOLKbiluhQitKVtoQtOed10IEAtVjIMkiKnLRzG9SpViLtAQyS65mywyjMFLXokIAkPFxEBAuKAZYxBENFUKeRiUFUC+aNT1Y0Nv0dFx23+W2vtvnjzCS7Gq0VfDe3qp3aLRsgEmcRIJRQeLbRxEY3JWa0dYFUxAFJMOVpfcxKoakrH5UQBOFWkKNSOdLBCQzmz4iwKsVQwq6qV5+xdinVI1bzzskLzu3s1ParARpVGlkMDutSYK7m0miNo06dj3VyQihqVOhoTa7CJ37mFSaNxtJV4daM4KFDQbXFYoFTFa0udei0nO2K1DUEQhGYKquBuZGcaAz0IghqBE3HmDTUpUPPqwy/n88M5q5FSpQ6UgqKKIox2Mqk18HqpRagoQjHgAmFTJ4smVCk64Fa0kiLp5wx+VJdmOexX2pkK/Ny4h7ZWkAGnDQIzwTBE5aWIOLASLC2PtgWCBNKB5e2JAGUa4qqONKSrzC6Xf/+1DE9YAOfHdz/YYAAZ0RLLmEjZh5yjktnWp5nOVL7JEq9Lt4ScqPOFArEQNhKkwKA2BQoTMKKgJIue/ERrfF7zQVWAV1UJRyUrX/rvkHzLq5hv7ZGil7DwkR0CY0UD3NQvVa2OLixw0qAFlTzIiI0sQCZY3eIKbC6SBwHhw+xeNr1a3dTn3PVVK5MZYY1NWQNrLSrnEXGTZaYklNpqkI9tanqFHxcA1o671t7mIWABqYiHmf/pGgHQQkFiABy2JA9gVAjFgCS34Ypctazw5r//tgxOUADbDpYewwauHKH2n9lI2QDFqEHcwEgxvHCAKsQpetgQ+zMAs9bBMwVlxprgUFNu+LetjulBuV8hTv8FRf83/Cs9TczPArhBFI9M7osorovtrCYKAAABDcDzeYWSGQhyAlvDICQwEWMLKzCxBuromgGhMKFQfDD2ExoANAIQgGFAsFJwCzgd4gsMB4CRC35SnFwCrDEAsAguF/hmw+VFFoNjg1ROYpMTuJtC4EO8IVE9aSnjvIYRAZg1IUWcPQ5KYyv6bJubqQIYQEuEGJogxG/0ELJum7F4omhMniaUXjP/0KC3fdSS0UUTIBA8/5TTdKiUQkQaOgoGv9//5YRCYl//tQxO0ADPCHSeywymGFlmg9pI0cTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7cMTmAArsfTf1sYAq5iPm/zcwAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xDE1gPAAAH+HAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==',
+  bell: 'data:audio/mpeg;base64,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VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xDE+YBGJE9B4G8jILuJp3wNwHRVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7UMTzAAaET0P1rAAiUx5pPzdQCFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+0DE7APQJHNT/PSAKAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==',
+  keyboard: 'data:audio/mpeg;base64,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VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7UMT6AA08o0f1hAAh1hImvzeAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xDE1gPAAAH+HAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ=='
+};
+
+// Pictogrammes vectoriels. Marques issues de Font Awesome Free 6.7.2 (CC BY 4.0).
+const ICONS = {
+  youtube:{label:'YouTube',viewBox:'0 0 576 512',path:'M549.655 124.083c-6.281-23.65-24.787-42.276-48.284-48.597C458.781 64 288 64 288 64S117.22 64 74.629 75.486c-23.497 6.322-42.003 24.947-48.284 48.597-11.412 42.867-11.412 132.305-11.412 132.305s0 89.438 11.412 132.305c6.281 23.65 24.787 41.5 48.284 47.821C117.22 448 288 448 288 448s170.78 0 213.371-11.486c23.497-6.321 42.003-24.171 48.284-47.821 11.412-42.867 11.412-132.305 11.412-132.305s0-89.438-11.412-132.305zm-317.51 213.508V175.185l142.739 81.205-142.739 81.201z'},
+  twitch:{label:'Twitch',viewBox:'0 0 512 512',path:'M391.17,103.47H352.54v109.7h38.63ZM285,103H246.37V212.75H285ZM120.83,0,24.31,91.42V420.58H140.14V512l96.53-91.42h77.25L487.69,256V0ZM449.07,237.75l-77.22,73.12H294.61l-67.6,64v-64H140.14V36.58H449.07Z'},
+  tiktok:{label:'TikTok',viewBox:'0 0 448 512',path:'M448,209.91a210.06,210.06,0,0,1-122.77-39.25V349.38A162.55,162.55,0,1,1,185,188.31V278.2a74.62,74.62,0,1,0,52.23,71.18V0l88,0a121.18,121.18,0,0,0,1.86,22.17h0A122.18,122.18,0,0,0,381,102.39a121.43,121.43,0,0,0,67,20.14Z'},
+  instagram:{label:'Instagram',viewBox:'0 0 448 512',path:'M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8z'},
+  generic:{label:'Générique',viewBox:'0 0 512 512',path:'M256 48c114.9 0 208 93.1 208 208s-93.1 208-208 208S48 370.9 48 256 141.1 48 256 48zm0 88a120 120 0 1 0 0 240 120 120 0 0 0 0-240zm-54 120a54 54 0 1 1 108 0 54 54 0 0 1-108 0z'}
+};
+
+const KINDS = ['click','bell','keyboard'];
+const AUDIO_META = {click:['Son clic','Bouton « Suivre » et bouton OK'],bell:['Son cloche','Clic sur la cloche'],keyboard:['Son clavier','Chaque caractère du code créateur']};
+const FONTS = [['Inter,Segoe UI,Arial,sans-serif','Inter / Segoe UI'],['Arial,sans-serif','Arial'],['Verdana,sans-serif','Verdana'],['Trebuchet MS,sans-serif','Trebuchet MS'],['Georgia,serif','Georgia']];
+const PLACEMENTS = [['top-left','Haut gauche'],['top-center','Haut centre'],['top-right','Haut droite'],['middle-left','Milieu gauche'],['center','Centre'],['middle-right','Milieu droite'],['bottom-left','Bas gauche'],['bottom-center','Bas centre'],['bottom-right','Bas droite']];
+const BANNER_MIMES = {'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif','video/mp4':'mp4','video/webm':'webm'};
+const EXT_MIMES = {png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',mp4:'video/mp4',webm:'video/webm'};
+const MAX_AUDIO = 8*1024*1024, MAX_BANNER = 30*1024*1024, MAX_NETWORKS = 24;
+
+const NETWORK_TEMPLATE = {id:'',enabled:true,icon:'generic',name:'Nouveau réseau',handle:'@VotrePseudo',button:'Suivre',duration:6,accent:'#00f5a0',cardBg:'#151d29',cardBorder:'#2d3950',iconBg:'#243044',iconColor:'#ffffff',iconBorder:0,iconBorderColor:'#ffffff'};
+const DEFAULT_STATE = {
+  version:VERSION,
+  global:{scale:100,fontFamily:FONTS[0][0],canvasBg:'#000000',canvasOpacity:0,placement:'bottom-center',loopEnabled:true,
+    frame:{enabled:false,padding:24,bg:'#0c121c',opacity:12,borderWidth:2,borderColor:'#ffffff',radius:24}},
+  networks:[
+    {id:'twitch',enabled:true,icon:'twitch',name:'Twitch',handle:'VotrePseudo',button:'Suivre',duration:6,accent:'#9146ff',cardBg:'#151d29',cardBorder:'#2d3950',iconBg:'#9146ff',iconColor:'#ffffff',iconBorder:0,iconBorderColor:'#ffffff'},
+    {id:'youtube',enabled:true,icon:'youtube',name:'YouTube',handle:'VotreChaine',button:'S’abonner',duration:6,accent:'#ff0033',cardBg:'#151d29',cardBorder:'#2d3950',iconBg:'#ff0033',iconColor:'#ffffff',iconBorder:0,iconBorderColor:'#ffffff'},
+    {id:'tiktok',enabled:true,icon:'tiktok',name:'TikTok',handle:'@VotrePseudo',button:'Suivre',duration:6,accent:'#00d9d9',cardBg:'#151d29',cardBorder:'#2d3950',iconBg:'#101010',iconColor:'#ffffff',iconBorder:0,iconBorderColor:'#ffffff'},
+    {id:'instagram',enabled:false,icon:'instagram',name:'Instagram',handle:'@VotrePseudo',button:'Suivre',duration:6,accent:'#d946ef',cardBg:'#151d29',cardBorder:'#2d3950',iconBg:'#d946ef',iconColor:'#ffffff',iconBorder:0,iconBorderColor:'#ffffff'}
+  ],
+  creator:{enabled:true,title:'Soutiens la chaîne avec le Code créateur',code:'SAPAC',duration:7,accent:'#1979ff',bg:'#111a26'},
+  banner:{enabled:false,duration:7,fit:'contain',assetName:'',assetType:'',assetMime:''},
+  audio:{volume:80,muted:false,custom:{click:'',bell:'',keyboard:''}},
+  previewLock:null
+};
+
+// ---------- Utilitaires ----------
+const $ = id => document.getElementById(id);
+const clamp = (n,min,max)=>Math.max(min,Math.min(max,Number(n)));
+const escapeHtml = s=>String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+const uid = ()=>`net-${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`;
+const safeJson = x=>JSON.stringify(x).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
+const hexToRgb = hex=>{const m=String(hex).replace('#','').match(/^([0-9a-f]{6})$/i);if(!m)return '0,0,0';const v=parseInt(m[1],16);return `${(v>>16)&255},${(v>>8)&255},${v&255}`};
+
+// ---------- Validation / assainissement de toute configuration (projet, import JSON) ----------
+const S = {
+  color:(v,f)=>{if(typeof v!=='string')return f;let s=v.trim();if(/^#[0-9a-f]{3}$/i.test(s))s='#'+[...s.slice(1)].map(c=>c+c).join('');return /^#[0-9a-f]{6}$/i.test(s)?s.toLowerCase():f},
+  num:(v,min,max,f)=>{v=Number(v);return Number.isFinite(v)?Math.min(max,Math.max(min,v)):f},
+  str:(v,max,f='')=>typeof v==='string'?v.replace(/[\u0000-\u001f\u007f]/g,'').slice(0,max):f,
+  bool:(v,f)=>typeof v==='boolean'?v:f,
+  oneOf:(v,list,f)=>list.includes(v)?v:f
+};
+function sanitizeNetwork(n,used){
+  n=n&&typeof n==='object'?n:{};const t=NETWORK_TEMPLATE;
+  let id=/^[a-z0-9_-]{1,60}$/i.test(n.id)?n.id:uid();while(used.has(id))id=uid();used.add(id);
+  return {id,enabled:S.bool(n.enabled,true),icon:Object.hasOwn(ICONS,n.icon)?n.icon:'generic',name:S.str(n.name,40,t.name),handle:S.str(n.handle,60,t.handle),button:S.str(n.button,24,t.button),
+    duration:S.num(n.duration,3.5,30,6),accent:S.color(n.accent,t.accent),cardBg:S.color(n.cardBg,t.cardBg),cardBorder:S.color(n.cardBorder,t.cardBorder),
+    iconBg:S.color(n.iconBg,t.iconBg),iconColor:S.color(n.iconColor,t.iconColor),iconBorder:S.num(n.iconBorder,0,16,0),iconBorderColor:S.color(n.iconBorderColor,'#ffffff')};
+}
+function sanitizeState(raw){
+  const r=raw&&typeof raw==='object'?raw:{},d=DEFAULT_STATE,g=r.global||{},f=g.frame||{},c=r.creator||{},b=r.banner||{},a=r.audio||{},cu=a.custom||{};
+  const used=new Set();
+  const networks=Array.isArray(r.networks)?r.networks.slice(0,MAX_NETWORKS).map(n=>sanitizeNetwork(n,used)):structuredClone(d.networks);
+  const bannerName=/^banner\.[a-z0-9]{1,5}$/.test(b.assetName)?b.assetName:'';
+  const custom={};for(const k of KINDS)custom[k]=cu[k]===`audio-${k}.mp3`?cu[k]:'';
+  let lock=null;const l=r.previewLock;
+  if(l&&typeof l==='object'){if(l.type==='network'&&networks.some(n=>n.id===l.id))lock={type:'network',id:l.id};else if(l.type==='creator'||l.type==='banner')lock={type:l.type}}
+  return {
+    version:VERSION,
+    global:{scale:S.num(g.scale,50,180,d.global.scale),fontFamily:S.oneOf(g.fontFamily,FONTS.map(x=>x[0]),d.global.fontFamily),canvasBg:S.color(g.canvasBg,d.global.canvasBg),canvasOpacity:S.num(g.canvasOpacity,0,100,d.global.canvasOpacity),
+      placement:S.oneOf(g.placement,PLACEMENTS.map(x=>x[0]),d.global.placement),loopEnabled:S.bool(g.loopEnabled,true),
+      frame:{enabled:S.bool(f.enabled,false),padding:S.num(f.padding,0,100,24),bg:S.color(f.bg,d.global.frame.bg),opacity:S.num(f.opacity,0,100,12),borderWidth:S.num(f.borderWidth,0,16,2),borderColor:S.color(f.borderColor,'#ffffff'),radius:S.num(f.radius,0,80,24)}},
+    networks,
+    creator:{enabled:S.bool(c.enabled,true),title:S.str(c.title,60,d.creator.title),code:S.str(c.code,32,d.creator.code),duration:S.num(c.duration,3.5,30,7),accent:S.color(c.accent,d.creator.accent),bg:S.color(c.bg,d.creator.bg)},
+    banner:{enabled:S.bool(b.enabled,false),duration:S.num(b.duration,3.5,30,7),fit:S.oneOf(b.fit,['contain','cover'],'contain'),assetName:bannerName,
+      assetType:bannerName?S.oneOf(b.assetType,['image','video'],'image'):'',assetMime:bannerName?S.oneOf(b.assetMime,Object.keys(BANNER_MIMES),''):''},
+    audio:{volume:S.num(a.volume,0,100,80),muted:S.bool(a.muted,false),custom},
+    previewLock:lock
+  };
+}
+
+let state = sanitizeState(null);
+let dirHandle = null;
+let runtimeAssets = {banner:'',click:'',bell:'',keyboard:''};
+let dirty = false, saveDebounce = null, previewDebounce = null;
+let previewReady = false, sentBanner = null, sentSources = null;
+const openNets = new Set();
+
+function log(msg){const box=$('logBox');box.textContent+=`\n[${new Date().toLocaleTimeString()}] ${msg}`;box.scrollTop=box.scrollHeight;console.log(msg)}
+let toastTimer=null;
+function toast(msg,type='ok'){const t=$('toast');t.textContent=msg;t.className=`toast ${type}`;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.hidden=true},3800)}
+
+// ---------- IndexedDB : mémorise uniquement le handle du dossier ----------
+function openHandleDb(){return new Promise((resolve,reject)=>{const r=indexedDB.open('LeSapacSocialRotator',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function saveDirHandle(handle){try{const db=await openHandleDb();await new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(handle,'dir');tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close()}catch(e){log('Dossier non mémorisé : '+e.message)}}
+async function loadDirHandle(){try{const db=await openHandleDb();const h=await new Promise((res,rej)=>{const r=db.transaction('kv').objectStore('kv').get('dir');r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)});db.close();return h}catch{return null}}
+async function ensurePermission(handle){
+  if(!handle)return false;const opts={mode:'readwrite'};
+  try{if((await handle.queryPermission(opts))==='granted')return true;return (await handle.requestPermission(opts))==='granted'}catch{return false}
+}
+
+// ---------- Dossier ----------
+function setFolderUi(){
+  const ok=!!dirHandle;
+  $('folderStatus').className=`pill ${ok?'ok':''}`;$('folderStatus').textContent=ok?`Connecté · ${dirHandle.name}`:'Dossier non connecté';
+  $('connectBtn').textContent=ok?'Changer de dossier':'Connecter le dossier';
+  $('healthText').innerHTML=ok
+    ?`<strong style="color:#7ff0be">Dossier connecté :</strong> ${escapeHtml(dirHandle.name)}<br>Le projet est enregistré dans <strong>LeSapac.project.json</strong>. <strong>index.html</strong> est créé et mis à jour uniquement quand tu cliques sur Appliquer.`
+    :'Connecte le dossier pour enregistrer le projet automatiquement. Sans dossier, « Appliquer » télécharge simplement index.html.';
+  updateApplyUi();
+}
+function updateApplyUi(){
+  const label=dirHandle?'Appliquer → index.html':'Appliquer → télécharger index.html';
+  $('applyBtn').textContent=label;$('applyBtnSide').textContent=dirHandle?'Appliquer et générer index.html':'Appliquer et télécharger index.html';
+  if(dirty){$('folderStatus').className='pill warn';$('folderStatus').textContent=(dirHandle?`Connecté · ${dirHandle.name} · `:'')+'modifications non appliquées'}
+  else if(dirHandle){$('folderStatus').className='pill ok';$('folderStatus').textContent=`Connecté · ${dirHandle.name}`}
+}
+async function refreshIndexInfo(){
+  let t='index.html : pas encore généré';
+  if(dirHandle){try{const f=await (await dirHandle.getFileHandle('index.html')).getFile();t=`index.html : ${Math.round(f.size/1024)} Ko · dernière mise à jour ${new Date(f.lastModified).toLocaleString()}`}catch{}}
+  $('indexInfo').textContent=t;
+}
+function folderErrorMessage(e){
+  if(e&&(e.name==='SecurityError'||/system files|fichiers système/i.test(e.message||'')))return 'Chrome refuse ce dossier (Bureau, Documents, Téléchargements ou dossier système). Crée un sous-dossier (ex. « LeSapac Widget »), place-y Dashboard.html et sélectionne-le.';
+  return e?.message||String(e);
+}
+async function connectFolder(forcePicker=false){
+  try{
+    if(!('showDirectoryPicker' in window))throw new Error('L’accès aux dossiers n’est pas disponible ici. Ouvre Dashboard.html avec Google Chrome (clic droit → Ouvrir avec → Chrome) ou Microsoft Edge.');
+    const remembered=await loadDirHandle();
+    let handle=!forcePicker?remembered:null;
+    if(handle&&!(await ensurePermission(handle)))handle=null;
+    if(!handle){const o={mode:'readwrite',id:'lesapac-social-rotator'};if(remembered)o.startIn=remembered;handle=await window.showDirectoryPicker(o)}
+    dirHandle=handle;await saveDirHandle(handle);
+    try{await handle.getFileHandle('Dashboard.html')}catch{log('Remarque : Dashboard.html n’est pas dans ce dossier (ce n’est pas bloquant).')}
+    const hadProject=await loadProjectFromFolder();
+    await hydrateAssetsFromFolder();
+    renderAll();setFolderUi();
+    await saveProjectNow(true);await refreshIndexInfo();
+    log(`Dossier connecté : ${handle.name}`);toast(hadProject?'Dossier connecté · projet chargé.':'Dossier connecté.');
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    const m=folderErrorMessage(e);log('Connexion dossier : '+m);toast(m,'bad');
+  }
+}
+
+async function readJsonFile(name){try{const f=await (await dirHandle.getFileHandle(name)).getFile();return JSON.parse(await f.text())}catch{return null}}
+async function writeToFile(fh,data){const w=await fh.createWritable();try{await w.write(data);await w.close()}catch(e){try{await w.abort()}catch{}throw e}}
+async function writeTextFile(name,text){await writeToFile(await dirHandle.getFileHandle(name,{create:true}),text)}
+async function assetsDir(create=false){return dirHandle.getDirectoryHandle('LeSapac Assets',{create})}
+async function writeBlobAsset(file,name){const d=await assetsDir(true);await writeToFile(await d.getFileHandle(name,{create:true}),file)}
+async function deleteAsset(name){if(!dirHandle||!name)return;try{await (await assetsDir()).removeEntry(name)}catch{}}
+function fileToDataUrl(file,mime){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const s=String(r.result),i=s.indexOf(',');res(mime?`data:${mime};base64,${s.slice(i+1)}`:s)};r.onerror=()=>rej(r.error);r.readAsDataURL(file)})}
+async function loadAssetDataUrl(name,mime){if(!dirHandle||!name)return '';try{const fh=await (await assetsDir()).getFileHandle(name);return await fileToDataUrl(await fh.getFile(),mime)}catch{return ''}}
+
+function projectState(){const c=structuredClone(state);c.version=VERSION;return c}
+async function loadProjectFromFolder(){
+  const saved=await readJsonFile('LeSapac.project.json');
+  if(saved&&saved.global&&Array.isArray(saved.networks)){state=sanitizeState(saved);log('Projet existant chargé depuis LeSapac.project.json.');return true}
+  log('Aucun projet existant : configuration par défaut utilisée.');return false;
+}
+async function saveProjectNow(silent=false){if(!dirHandle)return;await writeTextFile('LeSapac.project.json',JSON.stringify(projectState(),null,2));if(!silent)log('Projet sauvegardé.')}
+function queueSave(){clearTimeout(saveDebounce);saveDebounce=setTimeout(()=>saveProjectNow(true).catch(e=>{log('Sauvegarde : '+e.message);toast('Sauvegarde impossible : '+e.message,'bad')}),450)}
+async function hydrateAssetsFromFolder(){
+  const b=state.banner;runtimeAssets.banner=b.assetName?await loadAssetDataUrl(b.assetName,b.assetMime||EXT_MIMES[b.assetName.split('.').pop()]):'';
+  if(b.assetName&&!runtimeAssets.banner){log('Bannière introuvable dans « LeSapac Assets » : réinitialisée.');Object.assign(b,{assetName:'',assetType:'',assetMime:''})}
+  for(const k of KINDS){runtimeAssets[k]=state.audio.custom[k]?await loadAssetDataUrl(state.audio.custom[k],'audio/mpeg'):'';if(state.audio.custom[k]&&!runtimeAssets[k]){log(`Son « ${k} » introuvable : son par défaut restauré.`);state.audio.custom[k]=''}}
+}
+
+// ---------- Mise à jour centrale ----------
+function changed(){dirty=true;updateApplyUi();schedulePreview();queueSave()}
+
+// ---------- Widget : un seul moteur pour l'aperçu et index.html ----------
+function exportSources(){const o={};for(const k of KINDS)o[k]=runtimeAssets[k]||DEFAULT_AUDIO[k];return o}
+function widgetConfig(full){
+  const cfg=sanitizeState(state);cfg.previewLock=null;
+  if(full){cfg.banner.dataUrl=runtimeAssets.banner||'';cfg.audio.sources=exportSources()}
+  return cfg;
+}
+function buildWidgetHtml(cfg){
+  const boot=cfg?`window.__SAPAC_CFG__=${safeJson(cfg)};`:'window.__SAPAC_PREVIEW__=true;';
+  return `<!doctype html>\n<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${cfg?'':'<meta name="color-scheme" content="dark">'}<title>LeSapac Social Rotator · OBS</title><style>${$('widgetCss').textContent}</style></head><body><div id="stage" class="stage"><div id="content" class="content"></div></div><div id="hint" class="hint" hidden></div><script>window.__SAPAC_ICONS__=${safeJson(ICONS)};${boot}${$('widgetJs').textContent}<\/script></body></html>`;
+}
+function buildObsIndex(){return buildWidgetHtml(widgetConfig(true))}
+
+// ---------- Aperçu (iframe identique à index.html) ----------
+const frameEl = $('previewFrame');
+function fitPreview(){const w=$('previewStage').clientWidth;if(w)frameEl.style.transform=`scale(${w/1920})`}
+new ResizeObserver(fitPreview).observe($('previewStage'));
+function schedulePreview(opts){clearTimeout(previewDebounce);previewDebounce=setTimeout(()=>pushPreview(opts),120)}
+function pushPreview(opts={}){
+  if(!previewReady||!frameEl.contentWindow)return;
+  const msg={sapac:1,type:'config',cfg:widgetConfig(false),lock:state.previewLock};
+  if(opts.replay)msg.idx=0;
+  if(sentBanner!==runtimeAssets.banner){msg.banner=runtimeAssets.banner;sentBanner=runtimeAssets.banner}
+  const src=exportSources(),key=KINDS.map(k=>src[k].length+':'+src[k].slice(-24)).join('|');
+  if(sentSources!==key){msg.sources=src;sentSources=key}
+  frameEl.contentWindow.postMessage(msg,'*');
+}
+function sendToPreview(m){if(previewReady&&frameEl.contentWindow)frameEl.contentWindow.postMessage({sapac:1,...m},'*')}
+window.addEventListener('message',e=>{
+  const d=e.data;if(e.source!==frameEl.contentWindow||!d||d.sapac!==1)return;
+  if(d.type==='ready'){previewReady=true;sentBanner=null;sentSources=null;fitPreview();pushPreview({replay:true})}
+  else if(d.type==='status'&&typeof d.label==='string')$('previewLabel').textContent=d.label;
+  else if(d.type==='audio')$('audioUnlock').textContent=d.state==='running'?'Audio aperçu : activé 🔊':'Audio aperçu : clique sur la page pour l’activer';
+});
+['pointerdown','keydown'].forEach(n=>window.addEventListener(n,()=>sendToPreview({type:'unlock'}),true));
+function testSound(kind){
+  if(state.audio.muted||state.audio.volume<=0){toast('Les sons sont coupés (volume 0 ou « Couper tous les sons »).','bad');return}
+  sendToPreview({type:'unlock'});sendToPreview({type:'sound',kind});
+}
+
+// ---------- Formulaire ----------
+const FIELDS=[
+  ['scale','global.scale','num',50,180],['fontFamily','global.fontFamily','str'],['canvasBg','global.canvasBg','color'],['canvasOpacity','global.canvasOpacity','num',0,100],
+  ['frameEnabled','global.frame.enabled','bool'],['framePadding','global.frame.padding','num',0,100],['frameBg','global.frame.bg','color'],['frameOpacity','global.frame.opacity','num',0,100],
+  ['frameBorderWidth','global.frame.borderWidth','num',0,16],['frameBorderColor','global.frame.borderColor','color'],['frameRadius','global.frame.radius','num',0,80],['loopEnabled','global.loopEnabled','bool'],
+  ['creatorEnabled','creator.enabled','bool'],['creatorDuration','creator.duration','num',3.5,30],['creatorTitle','creator.title','str'],['creatorCode','creator.code','str'],['creatorAccent','creator.accent','color'],['creatorBg','creator.bg','color'],
+  ['bannerEnabled','banner.enabled','bool'],['bannerDuration','banner.duration','num',3.5,30],['bannerFit','banner.fit','str'],['audioVolume','audio.volume','num',0,100],['audioMuted','audio.muted','bool']
+];
+const TEXT_PAIRS=[['canvasBg','canvasBgText','global.canvasBg'],['frameBg','frameBgText','global.frame.bg'],['frameBorderColor','frameBorderColorText','global.frame.borderColor']];
+function setPath(obj,path,val){const p=path.split('.');let c=obj;for(let i=0;i<p.length-1;i++)c=c[p[i]];c[p.at(-1)]=val}
+function getPath(obj,path){return path.split('.').reduce((a,k)=>a?.[k],obj)}
+function bindControls(){
+  $('fontFamily').innerHTML=FONTS.map(([v,l])=>`<option value="${escapeHtml(v)}">${escapeHtml(l)}</option>`).join('');
+  for(const [id,path,type,min,max] of FIELDS){
+    const el=$(id);
+    el.addEventListener('input',()=>{
+      let v;
+      if(type==='bool')v=el.checked;
+      else if(type==='num'){if(el.value==='')return;v=Number(el.value);if(!Number.isFinite(v))return;v=clamp(v,min,max)}
+      else v=el.value;
+      setPath(state,path,v);
+      const pair=TEXT_PAIRS.find(p=>p[0]===id);if(pair)$(pair[1]).value=v;
+      syncOutputs();changed();
+    });
+    if(type==='num')el.addEventListener('change',()=>{const v=clamp(Number(el.value)||min,min,max);el.value=v;setPath(state,path,v);changed()});
+  }
+  for(const [picker,text,path] of TEXT_PAIRS){
+    $(text).addEventListener('change',e=>{const c=S.color(e.target.value,null);if(c){$(picker).value=c;e.target.value=c;setPath(state,path,c);changed()}else e.target.value=$(picker).value});
+  }
+  $('creatorLock').addEventListener('change',e=>{state.previewLock=e.target.checked?{type:'creator'}:null;syncLocks();renderNetworkList();changed()});
+  $('bannerLock').addEventListener('change',e=>{state.previewLock=e.target.checked?{type:'banner'}:null;syncLocks();renderNetworkList();changed()});
+}
+function syncForm(){
+  for(const [id,path,type] of FIELDS){const el=$(id),v=getPath(state,path);if(type==='bool')el.checked=!!v;else el.value=v}
+  for(const [,text,path] of TEXT_PAIRS)$(text).value=getPath(state,path);
+  $('bannerFileName').textContent=state.banner.assetName||'Aucun fichier sélectionné';
+  syncLocks();syncOutputs();syncAudioUi();
+}
+function syncLocks(){$('creatorLock').checked=state.previewLock?.type==='creator';$('bannerLock').checked=state.previewLock?.type==='banner'}
+function syncOutputs(){
+  const g=state.global,f=g.frame;
+  $('scaleOut').value=`${g.scale}%`;$('canvasOpacityOut').value=`${g.canvasOpacity}%`;$('framePaddingOut').value=`${f.padding}px`;$('frameOpacityOut').value=`${f.opacity}%`;$('frameBorderWidthOut').value=`${f.borderWidth}px`;$('frameRadiusOut').value=`${f.radius}px`;$('audioVolumeOut').value=`${state.audio.volume}%`;
+}
+function renderPlacement(){
+  const box=$('placement');box.innerHTML='';
+  for(const [v,l] of PLACEMENTS){const b=document.createElement('button');b.type='button';b.textContent=l;b.className=state.global.placement===v?'active':'';b.onclick=()=>{state.global.placement=v;renderPlacement();changed()};box.appendChild(b)}
+}
+function buildAudioRows(){
+  $('audioList').innerHTML=KINDS.map(k=>`<div class="audio-row"><div><strong>${AUDIO_META[k][0]}</strong><span class="meta">${AUDIO_META[k][1]}</span></div>
+    <div class="audio-file"><span class="meta" id="${k}Source">Par défaut intégré</span><span class="filename" id="${k}FileName">—</span></div>
+    <div class="audio-actions"><button class="btn small" type="button" data-test-audio="${k}">▶ Tester</button><label class="btn small file-btn">Choisir un MP3<input type="file" accept="audio/mpeg,.mp3" data-audio-input="${k}"></label><button class="btn small ghost" type="button" data-reset-audio="${k}">Par défaut</button></div></div>`).join('');
+  document.querySelectorAll('[data-audio-input]').forEach(i=>i.onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await handleAudioFile(i.dataset.audioInput,f)});
+  document.querySelectorAll('[data-test-audio]').forEach(b=>b.onclick=()=>testSound(b.dataset.testAudio));
+  document.querySelectorAll('[data-reset-audio]').forEach(b=>b.onclick=()=>resetAudio(b.dataset.resetAudio));
+}
+function syncAudioUi(){for(const k of KINDS){const c=state.audio.custom[k];$(`${k}Source`).textContent=c?'MP3 personnalisé':'Par défaut intégré';$(`${k}FileName`).textContent=c||'—'}}
+
+function renderNetworkList(){
+  const box=$('networkList');box.innerHTML='';
+  if(!state.networks.length){box.innerHTML='<div class="empty-note">Aucun réseau. Clique sur « + Ajouter un réseau ».</div>'}
+  state.networks.forEach((n,i)=>{
+    const row=document.createElement('article');row.className='net';
+    const options=Object.entries(ICONS).map(([k,v])=>`<option value="${k}" ${n.icon===k?'selected':''}>${escapeHtml(v.label)}</option>`).join('');
+    const field=(label,f,type,extra='')=>`<div class="field"><label>${label}</label><input data-f="${f}" type="${type}" value="${escapeHtml(n[f])}" ${extra}></div>`;
+    row.innerHTML=`<div class="net-head"><select data-f="icon" aria-label="Pictogramme">${options}</select><input data-f="handle" type="text" maxlength="60" value="${escapeHtml(n.handle)}" placeholder="@VotrePseudo" aria-label="Pseudo"><label class="toggle"><input data-f="enabled" type="checkbox" ${n.enabled?'checked':''}> Afficher</label></div>
+      <details class="net-more" ${openNets.has(n.id)?'open':''}><summary>Personnaliser ce panneau</summary><div class="grid three">
+        ${field('Nom','name','text','maxlength="40"')}${field('Texte du bouton','button','text','maxlength="24"')}${field('Durée (s)','duration','number','min="3.5" max="30" step="0.5"')}
+        ${field('Couleur du bouton','accent','color')}${field('Fond de la carte','cardBg','color')}${field('Contour de la carte','cardBorder','color')}
+        ${field('Fond du pictogramme','iconBg','color')}${field('Couleur du pictogramme','iconColor','color')}</div></details>
+      <div class="net-foot"><label class="toggle"><input data-lock type="checkbox" ${state.previewLock?.type==='network'&&state.previewLock.id===n.id?'checked':''}> Bloquer l’aperçu ici</label><span class="spacer"></span>
+        <button class="btn small ghost" type="button" data-up ${i===0?'disabled':''} aria-label="Monter">↑</button><button class="btn small ghost" type="button" data-down ${i===state.networks.length-1?'disabled':''} aria-label="Descendre">↓</button><button class="btn small danger" type="button" data-remove>Supprimer</button></div>`;
+    row.querySelector('.net-more').addEventListener('toggle',e=>{e.target.open?openNets.add(n.id):openNets.delete(n.id)});
+    row.addEventListener('input',e=>{
+      const f=e.target.dataset.f;if(!f)return;
+      let v=e.target.type==='checkbox'?e.target.checked:e.target.value;
+      if(f==='duration'){v=Number(v);if(!Number.isFinite(v))return;v=clamp(v,3.5,30)}
+      else if(f==='icon'){if(!Object.hasOwn(ICONS,v))return}
+      else if(e.target.type==='color')v=S.color(v,n[f]);
+      n[f]=v;changed();
+    });
+    row.addEventListener('change',e=>{if(e.target.dataset.f==='duration'){e.target.value=n.duration}});
+    row.querySelector('[data-lock]').addEventListener('change',e=>{state.previewLock=e.target.checked?{type:'network',id:n.id}:null;syncLocks();renderNetworkList();changed()});
+    row.querySelector('[data-remove]').onclick=()=>{state.networks=state.networks.filter(x=>x.id!==n.id);if(state.previewLock?.id===n.id)state.previewLock=null;renderNetworkList();changed()};
+    row.querySelector('[data-up]').onclick=()=>{[state.networks[i-1],state.networks[i]]=[state.networks[i],state.networks[i-1]];renderNetworkList();changed()};
+    row.querySelector('[data-down]').onclick=()=>{[state.networks[i+1],state.networks[i]]=[state.networks[i],state.networks[i+1]];renderNetworkList();changed()};
+    box.appendChild(row);
+  });
+}
+function renderAll(){syncForm();renderPlacement();renderNetworkList();schedulePreview({replay:true})}
+
+// ---------- Médias personnalisés ----------
+async function handleAudioFile(kind,file){
+  try{
+    if(!file.name.toLowerCase().endsWith('.mp3')&&file.type!=='audio/mpeg'){toast('Choisis un fichier MP3.','bad');return}
+    if(file.size>MAX_AUDIO){toast('MP3 trop volumineux (maximum 8 Mo).','bad');return}
+    const target=`audio-${kind}.mp3`;
+    runtimeAssets[kind]=await fileToDataUrl(file,'audio/mpeg');
+    if(dirHandle)await writeBlobAsset(file,target);
+    state.audio.custom[kind]=target;syncAudioUi();changed();
+    toast(dirHandle?'Son personnalisé enregistré.':'Son personnalisé chargé (non sauvegardé : connecte un dossier).');log(`Audio ${kind} : ${file.name}.`);
+  }catch(e){toast('Import audio impossible : '+e.message,'bad');log('Audio : '+e.message)}
+}
+async function resetAudio(kind){
+  try{await deleteAsset(state.audio.custom[kind]);state.audio.custom[kind]='';runtimeAssets[kind]='';syncAudioUi();changed();toast('Son par défaut restauré.')}
+  catch(e){toast(e.message,'bad')}
+}
+async function handleBannerFile(file){
+  try{
+    const ext=file.name.split('.').pop().toLowerCase();
+    const mime=BANNER_MIMES[file.type]?file.type:(EXT_MIMES[ext]||'');
+    if(!mime){toast('Format non accepté (PNG, JPG, WebP, GIF, MP4 ou WebM).','bad');return}
+    if(file.size>MAX_BANNER){toast('Média trop volumineux (maximum 30 Mo).','bad');return}
+    const target=`banner.${BANNER_MIMES[mime]}`,old=state.banner.assetName;
+    runtimeAssets.banner=await fileToDataUrl(file,mime);
+    if(dirHandle){await writeBlobAsset(file,target);if(old&&old!==target)await deleteAsset(old)}
+    Object.assign(state.banner,{assetName:target,assetType:mime.startsWith('video/')?'video':'image',assetMime:mime,enabled:true});
+    syncForm();changed();$('bannerFileName').textContent=file.name;toast('Bannière chargée.');
+  }catch(e){toast('Import bannière impossible : '+e.message,'bad');log('Bannière : '+e.message)}
+}
+async function clearBanner(){
+  try{await deleteAsset(state.banner.assetName);Object.assign(state.banner,{assetName:'',assetType:'',assetMime:''});runtimeAssets.banner='';if(state.previewLock?.type==='banner')state.previewLock=null;syncForm();changed();toast('Bannière supprimée.')}
+  catch(e){toast(e.message,'bad')}
+}
+
+// ---------- Appliquer → index.html ----------
+function downloadText(name,text,mime='application/json'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+let applying=false;
+async function applyToObs(){
+  if(applying)return;applying=true;
+  try{
+    let canWrite=false;
+    if(dirHandle){canWrite=await ensurePermission(dirHandle);if(!canWrite)toast('Autorisation d’écriture refusée : reconnecte le dossier.','bad')}
+    const html=buildObsIndex();
+    if(canWrite){
+      await saveProjectNow(true);
+      await writeTextFile('index.html',html);
+      const f=await (await dirHandle.getFileHandle('index.html')).getFile();
+      if(f.size<html.length/2)throw new Error('index.html écrit de façon incomplète.');
+      log(`index.html généré (${Math.round(f.size/1024)} Ko).`);toast('index.html généré pour OBS.');
+      $('healthText').innerHTML=`<strong style="color:#7ff0be">Export réussi.</strong><br><strong>index.html</strong> est à la racine de <strong>${escapeHtml(dirHandle.name)}</strong>. Dans OBS, actualise la source navigateur pour voir les changements.`;
+    }else{
+      downloadText('index.html',html,'text/html');
+      log(`index.html téléchargé (${Math.round(html.length/1024)} Ko).`);toast('index.html téléchargé. Place-le où tu veux avant de le charger dans OBS.');
+    }
+    dirty=false;updateApplyUi();await refreshIndexInfo();
+  }catch(e){log('Export OBS : '+e.message);toast('Export impossible : '+e.message,'bad')}
+  finally{applying=false}
+}
+
+// ---------- Sauvegarde JSON ----------
+function exportBackup(){downloadText('LeSapac-config.json',JSON.stringify(projectState(),null,2))}
+async function importBackup(file){
+  try{
+    if(file.size>5*1024*1024)throw new Error('fichier trop volumineux');
+    state=sanitizeState(JSON.parse(await file.text()));
+    await hydrateAssetsFromFolder();renderAll();changed();toast('Configuration importée.');log('Configuration JSON importée.');
+  }catch(e){toast('JSON invalide : '+e.message,'bad')}
+}
+
+// ---------- Événements ----------
+$('connectBtn').onclick=()=>connectFolder(true);
+$('applyBtn').onclick=applyToObs;$('applyBtnSide').onclick=applyToObs;
+$('replayBtn').onclick=()=>{sendToPreview({type:'unlock'});pushPreview({replay:true})};
+$('saveProjectBtn').onclick=async()=>{if(!dirHandle){toast('Connecte d’abord un dossier (ou exporte le JSON).','bad');return}try{await saveProjectNow();toast('Projet sauvegardé.')}catch(e){toast(e.message,'bad')}};
+$('exportBackupBtn').onclick=exportBackup;
+$('importBackupInput').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importBackup(f)};
+$('addNetwork').onclick=()=>{
+  if(state.networks.length>=MAX_NETWORKS){toast(`Maximum ${MAX_NETWORKS} réseaux.`,'bad');return}
+  const n=sanitizeNetwork({...NETWORK_TEMPLATE,id:uid()},new Set(state.networks.map(x=>x.id)));state.networks.push(n);openNets.add(n.id);renderNetworkList();changed();
+};
+$('bannerFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)handleBannerFile(f)};
+$('clearBanner').onclick=clearBanner;
+window.addEventListener('beforeunload',e=>{if(dirty&&!dirHandle){e.preventDefault();e.returnValue=''}});
+
+async function init(){
+  bindControls();buildAudioRows();renderAll();setFolderUi();
+  frameEl.srcdoc=buildWidgetHtml(null);
+  if(!('showDirectoryPicker' in window)){
+    $('folderStatus').className='pill bad';$('folderStatus').textContent='Chrome recommandé';$('connectBtn').disabled=true;
+    $('healthText').textContent='Ce navigateur ne permet pas d’écrire dans un dossier. Ouvre Dashboard.html avec Google Chrome ou Edge pour une sauvegarde automatique. En attendant, « Appliquer » télécharge index.html.';
+    return;
+  }
+  const remembered=await loadDirHandle();
+  if(!remembered)return;
+  try{
+    if((await remembered.queryPermission({mode:'readwrite'}))==='granted'){
+      dirHandle=remembered;await loadProjectFromFolder();await hydrateAssetsFromFolder();renderAll();setFolderUi();await refreshIndexInfo();log('Dossier reconnecté automatiquement.');
+    }else{$('connectBtn').textContent='Réactiver le dossier';$('folderStatus').textContent='Dossier à réactiver';toast('Clique sur « Réactiver le dossier » pour retrouver ton projet.')}
+  }catch{}
+}
+window.__LESAPAC_TEST__={buildObsIndex,buildWidgetHtml,widgetConfig,sanitizeState,getState:()=>structuredClone(state),version:VERSION};
+init().catch(e=>{log('Initialisation : '+e.message);toast('Erreur d’initialisation : '+e.message,'bad')});
+</script>
+</body>
+</html>
