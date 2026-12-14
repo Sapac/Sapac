@@ -2,6 +2,7 @@
 <html><head><meta charset="utf-8">
 <style>
 @font-face{font-family:Pacifico;src:url(node_modules/@fontsource/pacifico/files/pacifico-latin-400-normal.woff2)}
+@font-face{font-family:Fredoka;font-weight:700;src:url(node_modules/@fontsource/fredoka/files/fredoka-latin-700-normal.woff2)}
 @font-face{font-family:Bungee;src:url(node_modules/@fontsource/bungee/files/bungee-latin-400-normal.woff2)}
 html,body{margin:0;background:#000;overflow:hidden}
 </style>
@@ -15,9 +16,9 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
-await document.fonts.load('80px Pacifico');await document.fonts.load('80px Bungee');
+await document.fonts.load('80px Pacifico');await document.fonts.load('80px Bungee');await document.fonts.load('700 80px Fredoka');
 
-const W=1280,H=720,DUR=24;
+const W=1280,H=720,INTRO=5,MAIN=27,DUR=INTRO+MAIN;
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
 renderer.setSize(W,H);renderer.setPixelRatio(1);
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
@@ -291,8 +292,9 @@ function drawLED(T){
   ledTex.needsUpdate=true;
 }
 // Final text
-const byeSign=textPlane('Bonne soirée !','190px Pacifico',13,3.2,'#ff5fe0',1400,340);byeSign.position.set(0,8.4,-12.5);club.add(byeSign);
-const byeBack=new THREE.Mesh(new THREE.PlaneGeometry(13.5,3.4),new THREE.MeshBasicMaterial({color:0x0a0018,transparent:true,opacity:.8}));byeBack.position.set(0,8.4,-12.7);club.add(byeBack);
+const byeSign=textPlane('Bonne soirée !','190px Pacifico',13,3.2,'#ff5fe0',1400,340);byeSign.position.set(0,9.0,-12.5);club.add(byeSign);
+const byeBack=new THREE.Mesh(new THREE.PlaneGeometry(14,5.6),new THREE.MeshBasicMaterial({color:0x0a0018,transparent:true,opacity:.85}));byeBack.position.set(0,7.9,-12.7);
+const nameSign=textPlane('Mchristy_officiel','130px Bungee',12,2.2,'#3df2ff',1600,300);nameSign.position.set(0,6.7,-12.45);club.add(nameSign);club.add(byeBack);
 // DJ booth
 const booth=new THREE.Group();booth.position.set(0,0,-9.5);club.add(booth);
 const desk=new THREE.Mesh(new THREE.BoxGeometry(6,1.6,1.6),toon(0x2a1450));desk.position.y=.8;booth.add(desk);
@@ -361,6 +363,13 @@ const flashMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opac
 flashScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),flashMat));
 
 const tmpC=new THREE.Color();
+const hudScene=new THREE.Scene(),hudCam=new THREE.OrthographicCamera(-W/2,W/2,H/2,-H/2,0,10);
+function hudPlane(draw,w,h,y){const t=canvasTex(w,h,draw);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,depthTest:false,opacity:0}));m.position.y=y;hudScene.add(m);return m;}
+function glowTxt(x,txt,font,col,cx,cy){x.font=font;x.textAlign='center';x.textBaseline='middle';x.shadowColor=col;x.shadowBlur=28;x.fillStyle=col;x.fillText(txt,cx,cy);x.shadowBlur=10;x.fillText(txt,cx,cy);x.shadowBlur=0;x.fillStyle='#fff';x.fillText(txt,cx,cy);}
+const hudBye=hudPlane((x)=>{glowTxt(x,'Bonne soirée !','110px Pacifico','#ff4fd8',500,95);},1000,190,H/2-105);
+const hudName=hudPlane((x)=>{x.fillStyle='rgba(10,0,25,.7)';x.beginPath();x.roundRect(20,15,820,100,50);x.fill();x.strokeStyle='#3df2ff';x.lineWidth=4;x.shadowColor='#3df2ff';x.shadowBlur=18;x.stroke();x.shadowBlur=0;
+  glowTxt(x,'Mchristy_officiel','700 70px Fredoka','#3df2ff',430,66);},860,130,H/2-225);
+
 function lookCam(p,l){cam.position.copy(p);cam.lookAt(l);}
 function mixV(a,b,k){return a.clone().lerp(b,k);}
 
@@ -393,7 +402,7 @@ function updateOut(t){
     n.position.set(Math.sin(life*6+i*2)*.9+(i%2?1:-1)*life*2.4,2+life*4.5,.8+life*1.5);n.material.opacity=Math.sin(life*Math.PI);n.material.color.setHSL((i*.14+t*.2)%1,1,.65).multiplyScalar(1.8);});
   // ghost
   const walk=prog(t,2.8,7.0);
-  let gx=lerp(-15,0,ease(walk)),gy=1.55+Math.sin(t*3.2)*.12,gz=2.4,s=1,rotZ=0,rotY=lerp(.9,0,prog(t,5.5,7)),push=0,sq=0,open2=false,mouth=0;
+  let gx=lerp(-9,0,ease(walk)),gy=1.55+Math.sin(t*3.2)*.12,gz=2.4,s=1,rotZ=0,rotY=lerp(.9,0,prog(t,5.5,7)),push=0,sq=0,open2=false,mouth=0;
   if(walk>0&&walk<1)rotZ=-.08-Math.sin(t*3.2+1)*.05;
   if(t>=7.0&&t<7.6){push=ease(prog(t,7.0,7.45));sq=.05*push;gz-=push*.25;}
   if(t>=7.6&&t<8.9){push=1-ease(prog(t,7.9,8.4));gz=lerp(2.15,2.4,prog(t,7.6,8));}
@@ -431,7 +440,8 @@ const camKeys=[
   [7,V(-4.6,4.2,3.0),V(.5,1.2,-4)],
   [9.2,V(-1.5,1.8,3.9),V(0,1.6,0)],
   [11.2,V(0,1.9,4.4),V(0,1.8,0)],
-  [14,V(0,5.5,11),V(0,5.5,-6)],
+  [13.6,V(0,2.4,6.9),V(0,2.85,0)],
+  [17,V(0,2.4,7.0),V(0,2.6,0)],
 ];
 const curP=new THREE.CatmullRomCurve3(camKeys.map(k=>k[1]),false,'centripetal');
 const curL=new THREE.CatmullRomCurve3(camKeys.map(k=>k[2]),false,'centripetal');
@@ -493,8 +503,9 @@ function updateClub(t){
     m.compose(V(d.x+Math.sin(T+d.ph)*.4,y,d.z),q,V(1,1,1));confetti.setMatrixAt(i,m);});confetti.instanceMatrix.needsUpdate=true;}
   fogTex.offset.set(T*.02,T*.01);
   // bye text
-  const bk=easeOutBack(prog(T,10.6,11.4));byeSign.scale.setScalar(Math.max(.001,bk));byeBack.scale.setScalar(Math.max(.001,bk));
+  const bk=0;byeSign.scale.setScalar(Math.max(.001,bk));byeBack.scale.setScalar(Math.max(.001,bk));
   byeSign.material.color.setHSL((T*.2)%1,.6,.8).multiplyScalar(1.8);
+  const nk=0;nameSign.scale.setScalar(Math.max(.001,nk));nameSign.material.color.setScalar(1.35+.35*p);
   // camera
   const [cp,cl]=camAt(T);
   cp.x+=Math.sin(T*1.3)*.08;cp.y+=p*.03;
@@ -502,13 +513,92 @@ function updateClub(t){
   frontLight.position.copy(cp).add(V(0,1.5,0));
   cam.fov=48;cam.updateProjectionMatrix();
   rp.scene=club;
+  const hb1=easeOutBack(prog(T,11.4,12.2)),hb2=easeOutBack(prog(T,12.2,13.0));
+  hudBye.material.opacity=clamp(hb1*1.2);hudBye.scale.setScalar(Math.max(.001,hb1)*(1+.03*p));
+  hudName.material.opacity=clamp(hb2*1.2);hudName.scale.setScalar(Math.max(.001,hb2));
+  hudOn=T>11.4;
   flashMat.color.set(0xffffff);flashMat.opacity=1-prog(T,0,.7);
-  if(t>DUR-.8){flashMat.color.set(0x000000);flashMat.opacity=prog(t,DUR-.8,DUR);}
+  if(t>MAIN-.8){flashMat.color.set(0x000000);flashMat.opacity=prog(t,MAIN-.8,MAIN);}
 }
 
-function render(t){
-  if(t<10)updateOut(t);else updateClub(t);
+// ======================================================================
+// INTRO : red heart writing "Pour toi mon amour !"
+// ======================================================================
+const intro=new THREE.Scene();
+intro.background=canvasTex(16,512,(x)=>{const g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,'#1a0010');g.addColorStop(.55,'#4a0322');g.addColorStop(1,'#12000a');x.fillStyle=g;x.fillRect(0,0,16,512);});
+intro.add(new THREE.HemisphereLight(0xffc0d0,0x400010,1.2));
+const iLight=new THREE.PointLight(0xffffff,14,20,1.5);iLight.position.set(2,3,6);intro.add(iLight);
+const redHeartMat=toon(0xff1640,{emissive:0xb0001c,emissiveIntensity:.55});
+const penHeart=makeHeart(redHeartMat,true);intro.add(penHeart);
+const penGlow=glowSprite(0xff3060,3,.6);penHeart.add(penGlow);
+// writing canvas
+const wC=document.createElement('canvas');wC.width=2048;wC.height=420;const wx=wC.getContext('2d');
+const wTex=new THREE.CanvasTexture(wC);wTex.colorSpace=THREE.SRGBColorSpace;
+const WP=15.5,WH=WP*420/2048;
+const writing=new THREE.Mesh(new THREE.PlaneGeometry(WP,WH),new THREE.MeshBasicMaterial({map:wTex,transparent:true,depthWrite:false,color:new THREE.Color(1.3,1.3,1.3)}));
+writing.position.set(0,.2,0);intro.add(writing);
+const MSG='Pour toi mon amour !';
+wx.font='150px Pacifico';
+const msgW=wx.measureText(MSG).width,heartW=150,gap=40,totalW=msgW+gap+heartW;
+const x0=(2048-totalW)/2,baseY=250;
+function drawCanvasHeart(c,cx,cy,w,fill){c.save();c.translate(cx,cy);c.beginPath();const y=-w/2;
+  c.moveTo(0,y+w/4);c.bezierCurveTo(0,y,-w/2,y,-w/2,y+w/4);c.bezierCurveTo(-w/2,y+w/2,0,y+w*.72,0,y+w);c.bezierCurveTo(0,y+w*.72,w/2,y+w/2,w/2,y+w/4);c.bezierCurveTo(w/2,y,0,y,0,y+w/4);
+  c.fillStyle=fill;c.fill();c.restore();}
+function drawWriting(rev,hk){ // rev: px revealed in text, hk: emoji heart scale
+  wx.clearRect(0,0,2048,420);
+  wx.save();wx.beginPath();wx.rect(0,0,x0+rev,420);wx.clip();
+  wx.font='150px Pacifico';wx.textAlign='left';wx.textBaseline='alphabetic';
+  wx.shadowColor='#ff2a6a';wx.shadowBlur=40;wx.fillStyle='#ff4f86';wx.fillText(MSG,x0,baseY);
+  wx.shadowBlur=14;wx.fillText(MSG,x0,baseY);wx.shadowBlur=0;wx.fillStyle='#fff0f5';wx.fillText(MSG,x0,baseY);
+  wx.restore();
+  if(hk>0){const hx=x0+msgW+gap+heartW/2;wx.save();wx.shadowColor='#ff0030';wx.shadowBlur=35;drawCanvasHeart(wx,hx,baseY-55,heartW*hk,'#ff1a3c');wx.shadowBlur=0;
+    drawCanvasHeart(wx,hx-heartW*.18*hk,baseY-55-heartW*.18*hk,heartW*.22*hk,'rgba(255,255,255,.55)');wx.restore();}
+  wTex.needsUpdate=true;
+}
+const pxToWorld=(px,py)=>V((px/2048-.5)*WP,writing.position.y+(.5-py/420)*WH,0);
+// bokeh hearts
+const heartTexI=canvasTex(128,128,(x)=>{drawCanvasHeart(x,64,64,110,'#fff');});
+const RB=rng(99);
+const bokeh=[...Array(40)].map(()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:heartTexI,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+  const d={s,x:(RB()-.5)*24,z:-2-RB()*10,sp:.3+RB()*.8,ph:RB()*20,sz:.3+RB()*1.1,c:new THREE.Color().setHSL(.95+RB()*.08,1,.55+RB()*.15)};
+  s.material.color.copy(d.c);intro.add(s);return d;});
+const iSparks=[...Array(24)].map((_,i)=>{const s=glowSprite(0xffd0e0,.5,1);intro.add(s);return s;});
+
+function updateIntro(t){
+  // writing progress
+  const wr=ease(prog(t,1.4,3.7));
+  const hk=easeOutBack(prog(t,3.75,4.2));
+  drawWriting(wr*msgW,hk);
+  // pen heart path
+  let p,sc,ry=Math.sin(t*3)*.4,rz=0;
+  const beat=1+Math.pow(Math.max(0,Math.sin(t*Math.PI*2.4)),8)*.15;
+  if(t<1.0){const k=easeOutBack(prog(t,0,.8));p=V(0,.4,2);sc=2.2*k*beat;}
+  else if(t<1.4){const k=ease(prog(t,1.0,1.4));const st=pxToWorld(x0,baseY-90);p=V(lerp(0,st.x,k),lerp(.4,st.y+.4,k),lerp(2,.6,k));sc=lerp(2.2,.75,k);}
+  else if(t<3.75){
+    const px=x0+wr*msgW;
+    const w=pxToWorld(px,baseY-60);
+    p=V(w.x+.15,w.y+.25+Math.sin(t*28)*.22,.6);sc=.75;rz=-.35+Math.sin(t*28)*.15;
+  }else if(t<4.2){const k=ease(prog(t,3.7,4.2));const w=pxToWorld(x0+msgW+gap+heartW/2,baseY-180);p=V(w.x,w.y+k*.3,.6);sc=.75;rz=-.35*(1-k);}
+  else{const k=ease(prog(t,4.2,4.8));const w=pxToWorld(x0+msgW+gap+heartW/2,baseY-180);p=V(lerp(w.x,0,k),lerp(w.y+.3,2.3,k),lerp(.6,1.5,k));sc=lerp(.75,1.3,k)*beat;}
+  penHeart.position.copy(p);penHeart.scale.setScalar(sc);penHeart.rotation.set(0,ry,rz);
+  penGlow.material.opacity=.5+.2*Math.sin(t*6);
+  // sparkle trail behind the pen
+  iSparks.forEach((s,i)=>{const life=((t*1.6+i/iSparks.length)%1);const back=life*.8;
+    s.position.set(p.x-back*(t>1.4&&t<3.75?1:0.3)+Math.sin(i*7+t)*.3*life,p.y-.2-life*.6+Math.cos(i*3)*.2,p.z-.1);
+    s.scale.setScalar((1-life)*.45);s.material.color.setHSL(.95+(i%3)*.03,1,.75);s.material.opacity=1-life;});
+  bokeh.forEach(d=>{const y=((t*d.sp+d.ph)%14)-7;d.s.position.set(d.x+Math.sin(t+d.ph)*.4,y,d.z);d.s.scale.setScalar(d.sz);d.s.material.opacity=.35+.25*Math.sin(t*2+d.ph);});
+  writing.material.color.setScalar(1.25+.1*Math.sin(t*4));
+  cam.position.set(Math.sin(t*.5)*.3,.6,11-t*.25);cam.lookAt(0,.6,0);cam.fov=45;cam.updateProjectionMatrix();
+  rp.scene=intro;
+  flashMat.color.set(0x000000);flashMat.opacity=t<.4?1-t/.4:prog(t,4.6,5.0);
+}
+
+let hudOn=false;
+function render(t){hudOn=false;
+  if(t<INTRO)updateIntro(t);
+  else{const u=t-INTRO;if(u<10)updateOut(u);else updateClub(u);}
   composer.render();
+  if(hudOn){renderer.autoClear=false;renderer.render(hudScene,hudCam);renderer.autoClear=true;}
   if(flashMat.opacity>0){renderer.autoClear=false;renderer.render(flashScene,flashCam);renderer.autoClear=true;}
 }
 window.render=render;window.DUR=DUR;window.ready=true;
