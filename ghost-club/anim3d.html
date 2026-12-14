@@ -367,8 +367,8 @@ const hudScene=new THREE.Scene(),hudCam=new THREE.OrthographicCamera(-W/2,W/2,H/
 function hudPlane(draw,w,h,y){const t=canvasTex(w,h,draw);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,depthTest:false,opacity:0}));m.position.y=y;hudScene.add(m);return m;}
 function glowTxt(x,txt,font,col,cx,cy){x.font=font;x.textAlign='center';x.textBaseline='middle';x.shadowColor=col;x.shadowBlur=28;x.fillStyle=col;x.fillText(txt,cx,cy);x.shadowBlur=10;x.fillText(txt,cx,cy);x.shadowBlur=0;x.fillStyle='#fff';x.fillText(txt,cx,cy);}
 const hudBye=hudPlane((x)=>{glowTxt(x,'Bonne soirée !','110px Pacifico','#ff4fd8',500,95);},1000,190,H/2-105);
-const hudName=hudPlane((x)=>{x.fillStyle='rgba(10,0,25,.7)';x.beginPath();x.roundRect(20,15,820,100,50);x.fill();x.strokeStyle='#3df2ff';x.lineWidth=4;x.shadowColor='#3df2ff';x.shadowBlur=18;x.stroke();x.shadowBlur=0;
-  glowTxt(x,'Mchristy_officiel','700 70px Fredoka','#3df2ff',430,66);},860,130,H/2-225);
+const hudName=hudPlane((x)=>{x.fillStyle='rgba(10,0,25,.7)';x.beginPath();x.roundRect(20,15,820,100,50);x.fill();x.strokeStyle='#b45cff';x.lineWidth=5;x.shadowColor='#a040ff';x.shadowBlur=18;x.stroke();x.shadowBlur=0;
+  glowTxt(x,'Mchristy_officiel','700 70px Fredoka','#8a2be2',430,66);x.fillStyle='#b066ff';x.fillText('Mchristy_officiel',430,66);},860,130,H/2-130);
 
 function lookCam(p,l){cam.position.copy(p);cam.lookAt(l);}
 function mixV(a,b,k){return a.clone().lerp(b,k);}
@@ -513,8 +513,8 @@ function updateClub(t){
   frontLight.position.copy(cp).add(V(0,1.5,0));
   cam.fov=48;cam.updateProjectionMatrix();
   rp.scene=club;
-  const hb1=easeOutBack(prog(T,11.4,12.2)),hb2=easeOutBack(prog(T,12.2,13.0));
-  hudBye.material.opacity=clamp(hb1*1.2);hudBye.scale.setScalar(Math.max(.001,hb1)*(1+.03*p));
+  const hb1=easeOutBack(prog(T,11.4,12.2)),hb2=easeOutBack(prog(T,11.6,12.4));
+  hudBye.visible=false;hudBye.scale.setScalar(Math.max(.001,hb1)*(1+.03*p));
   hudName.material.opacity=clamp(hb2*1.2);hudName.scale.setScalar(Math.max(.001,hb2));
   hudOn=T>11.4;
   flashMat.color.set(0xffffff);flashMat.opacity=1-prog(T,0,.7);
